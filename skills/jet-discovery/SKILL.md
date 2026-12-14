@@ -4,8 +4,8 @@ description: 'Finds the real problem behind a request before anything gets built
 metadata:
   version: "1.9.0"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "none"
   jet_verified: "any"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Discovery — find the problem before building the answer
 
-> **Skill version 1.9.0** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. Applies to any JET version (no API calls depend on it).
+> **Skill version 1.9.0** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. Applies to any JET version (no API calls depend on it).
 
 A solution is an answer to a problem. When the problem is unstated, nobody can judge whether the answer is right — including the person who asked for it.
 

@@ -1,11 +1,11 @@
 ---
 name: jet-api-v3-admin
-description: 'JETData.AI Admin API V3 reference: for setting up forms, fields, and custom form UIs programmatically. Requires admin user_type. Covers form management (including the custom form trio) and the field mapping reference. Includes curl examples for createForm/updateForm/deleteForm, createFieldMapping, and getFormsList/getFieldMappings. Use when building, updating, or deleting forms and fields. For triggers/automations (config language + CRUD API), see jet-automation. Also what a Gen7 server adds and changes for admins: user accounts by API (createUser), app managers per app, the Trash for forms, system settings, and stricter saves for forms and fields. With an access key (Gen7), what each admin call needs. NOT for record CRUD operations (use jet-api-v3 or jet-api-v2 for that). [v2.6.2 · JET 6.1 + Gen7]'
+description: 'JETData.AI Admin API V3 reference: for setting up forms, fields, and custom form UIs programmatically. Requires admin user_type. Covers form management (including the custom form trio) and the field mapping reference. Includes curl examples for createForm/updateForm/deleteForm, createFieldMapping, and getFormsList/getFieldMappings. Use when building, updating, or deleting forms and fields. For triggers/automations (config language + CRUD API), see jet-automation. Also what a Gen7 server adds and changes for admins: user accounts by API (createUser), app managers per app, the Trash for forms, system settings, and stricter saves for forms and fields. With an access key (Gen7), what each admin call needs. NOT for record CRUD operations (use jet-api-v3 or jet-api-v2 for that). [v2.7.0 · JET 6.1 + Gen7]'
 metadata:
-  version: "2.6.2"
+  version: "2.7.0"
   package: "jet-skills-admin"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v3 admin"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Admin API V3 — form and field configuration
 
-> **Skill version 2.6.2** · package `jet-skills-admin` 3.3.2 · released 2026-12-08. Verified against JET 6.1 (`version.txt` 6.1.5, API v3) and, for the section **On a Gen7 server** ([gen7-differences.md](references/gen7-differences.md)), against a Gen7 server (engine extension **1.53.1**, checked 9 Nov 2026; names kept by JET and `min_length` checked on **1.167.0**, 8 Dec 2026). On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.7.0** · package `jet-skills-admin` 3.4.0 · released 2026-12-11. Verified against JET 6.1 (`version.txt` 6.1.5, API v3) and, for the section **On a Gen7 server** ([gen7-differences.md](references/gen7-differences.md)), against a Gen7 server (first checked at engine extension **1.53.1**, 9 Nov 2026; later additions name their version, up to **1.178.0**, 11 Dec 2026). On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 > **Two engines.** This file and its reference files describe JET 6.1, except those named `gen7-*.md`. A Gen7 server accepts all of it, adds admin methods (user accounts, app managers per app, the Trash for forms, system settings) and is stricter about what a save may store. Three statements below are the opposite there: `deleteForm` is not final (it moves the form to the Trash), user accounts can be created by API, and field rules are checked on every save. If `getApiInfo` answers, you are on Gen7: read [gen7-differences.md](references/gen7-differences.md) first.
 
@@ -62,17 +62,15 @@ Creating the **user account** itself (and resetting passwords) is a JET admin UI
   `jet-key call` and the key's level decides: reading forms and fields (`getFormsList`,
   `getFieldMappings`) is open at Read only; changing forms and fields needs level Build, which no project
   offers yet (build with the password sign-in); user accounts,
-  permission groups, V2 keys, custom pages, project settings and the automation lists are closed to
-  every key, and a person does them in JET7.
+  permission groups, V2 keys, custom pages and project settings are closed to every key, and a person
+  does them in JET7. The automation lists are read-only for a key whose person is a project admin
+  (engine extension 1.174.0 or later; `/jet-automation`).
   [access-keys.md](../jet-api-v3/references/access-keys.md) has the refusals in words.
 - **`field_name`, `field_type` and `field_label` are three different things.** `field_name` is an
   identifier: a letter first, then letters, digits and underscores. Gen7 refuses anything else, so a
   name in Chinese, or one with a space, belongs in `field_label`.
-- **Some names are JET's own.** Gen7 refuses `Description`, in any case, for every field
-  (`Description is kept for JET's own use. Choose another name.`), and `Owner`, in any case, for a
-  field that is not an owner type (`Owner is kept for JET's own owner field. Choose another name.
-  Only a field of type dropdownowneruser or dropdownownergroup can use it.`). A longer name such as
-  `Deal_Owner` or `Summary_Description` is fine. Never add `id_row`.
+- **Some names are JET's own.** Gen7 refuses them (`Description is kept for JET's own use. Choose
+  another name.`, seen 2026-11-23). Never add `id_row`, and keep `owner` for the owner field.
 - **`field_type` must match the reference exactly** ([field-types.md](references/field-types.md)).
   JET 6.1 stores an unknown type as sent and the field then behaves as untyped; Gen7 refuses it.
 - **`dropdowndata` is comma-separated.** Options joined by new lines are stored as one option, and

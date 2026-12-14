@@ -4,8 +4,8 @@ description: 'Plain-language answers about JETData.AI: what the platform is, how
 metadata:
   version: "1.9.0"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "none"
   jet_verified: "any"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET FAQ — what it is, what it does, what things mean
 
-> **Skill version 1.9.0** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. Applies to any JET version (no API calls depend on it).
+> **Skill version 1.9.0** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. Applies to any JET version (no API calls depend on it).
 
 Answers for people orienting themselves, not looking up a method signature.
 

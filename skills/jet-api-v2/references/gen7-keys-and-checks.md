@@ -66,7 +66,10 @@ Every V2 call that writes values runs, before anything is written:
 
 1. the value check of each field type (an email that is not an email, a date that is not a date),
 2. the field rules: Required, Max length, Fewest characters, Input mask, Locked,
-3. No duplicates.
+3. No duplicates,
+4. a Link to a record value (engine extension 1.172.0 or later): a value that is new or changed must be the
+   number of a record that is in the linked form now. Refused as the others are:
+   `"No record 999 in the linked form for field 'Customer'. Choose a record that is in that form now"`.
 
 These are the checks the session API runs, in the same words. A refused write stores nothing:
 
@@ -90,6 +93,13 @@ These are the checks the session API runs, in the same words. A refused write st
 
 So on Gen7, validate before you send to give the person a good message, not because the server will
 store anything: it will not.
+
+**Default values (engine extension 1.171.0 or later).** A call that adds a record (`addRecord`,
+`addRecordsBatch`, and ○ `addSubRecord`, `addSubRecordsBatch`) gets the default of every field it leaves out. A
+field sent empty stays empty, unless the field is Locked or only some groups may change it: a form's key is
+nobody, so it gets the default there too. A default that no longer passes the field's checks is not filled in,
+and the success answer names it under `warnings` with `"code": "default_skipped"`. Calls that change a record
+fill nothing.
 
 ## Search filters must be real fields
 

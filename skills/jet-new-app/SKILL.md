@@ -1,11 +1,11 @@
 ---
 name: jet-new-app
-description: 'Guided app creation on JETData.AI. Takes a partner from "I need to track complaints" to a working app. Use when someone describes an app, tool, or system they want built rather than asking about a specific API method. Recognizes the request as one of five app archetypes (tracker, register, inspection, approval, public intake), interviews for the details that archetype needs, confirms a field blueprint, then builds it. Owns the data-modelling judgement: what fields an app of this shape needs and why; delegates every API call to jet-api-v3-admin, jet-automation, jet-custom-ui, and jet-brand. NOT an API reference: load this when the ask is "build me X", not "how do I call X". [v1.11.1 · JET 6.1 + Gen7]'
+description: 'Guided app creation on JETData.AI. Takes a partner from "I need to track complaints" to a working app. Use when someone describes an app, tool, or system they want built rather than asking about a specific API method. Recognizes the request as one of five app archetypes (tracker, register, inspection, approval, public intake), interviews for the details that archetype needs, confirms a field blueprint, then builds it. Owns the data-modelling judgement: what fields an app of this shape needs and why; delegates every API call to jet-api-v3-admin, jet-automation, jet-custom-ui, and jet-brand. NOT an API reference: load this when the ask is "build me X", not "how do I call X". [v1.11.0 · JET 6.1 + Gen7]'
 metadata:
-  version: "1.11.1"
+  version: "1.11.0"
   package: "jet-skills-admin"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v3 admin"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET New App — from idea to running app
 
-> **Skill version 1.11.1** · package `jet-skills-admin` 3.3.2 · released 2026-12-08. Verified against **JET 6.1** (API v3) and **Gen7** (engine extension 1.98.0), both checked 2026-11-23. Detect the engine before relying on version-specific behaviour: see the engine check directly below.
+> **Skill version 1.11.0** · package `jet-skills-admin` 3.4.0 · released 2026-12-11. Verified against **JET 6.1** (API v3) and **Gen7** (engine extension 1.98.0), both checked 2026-11-23. Detect the engine before relying on version-specific behaviour: see the engine check directly below.
 
 > **Which engine — check this before anything version-specific.** A major version of `7` proves
 > **Gen7** (Gen7 server releases are numbered `7.0.x`). A `6.1.5` proves **nothing**: every Gen7

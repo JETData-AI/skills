@@ -1,11 +1,11 @@
 ---
 name: jet-setup
-description: 'First-time JETData.AI environment setup. Captures host, project, and user credentials into a project-local `.env`, then verifies the credentials work via V3 authenticate. On a Gen7 project with access keys switched on, it signs in with an access key instead: the person runs jet-key (scripts/jet-key.py) in a terminal of their own and `.env` holds no password. Triggers automatically when `.env` is missing, when JET environment variables are unset, or when an auth call fails. Treat this skill as a knowledge file: adapt the conversation to context, don''t run a fixed script. [v1.11.0 · JET 6.1 + Gen7]'
+description: 'First-time JETData.AI environment setup. Captures host, project, and user credentials into a project-local `.env`, then verifies the credentials work via V3 authenticate. On a Gen7 project with access keys switched on, it signs in with an access key instead: the person runs jet-key (scripts/jet-key.py) in a terminal of their own and `.env` holds no password. Triggers automatically when `.env` is missing, when JET environment variables are unset, or when an auth call fails. Treat this skill as a knowledge file: adapt the conversation to context, don''t run a fixed script. [v1.12.0 · JET 6.1 + Gen7]'
 metadata:
-  version: "1.11.0"
+  version: "1.12.0"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v3"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Setup
 
-> **Skill version 1.11.0** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. Verified against **JET 6.1** (API v3) and **Gen7** (engine extension 1.98.0), both checked 2026-11-23. Detect the engine before relying on version-specific behaviour: see the engine check directly below.
+> **Skill version 1.12.0** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. Verified against **JET 6.1** (API v3, checked 2026-11-23) and **Gen7** (engine extension 1.98.0, checked 2026-11-23; the passkey rule at 1.178.0, 2026-12-11). Detect the engine before relying on version-specific behaviour: see the engine check directly below.
 
 > **Which engine — check this before anything version-specific.** A major version of `7` proves
 > **Gen7** (Gen7 server releases are numbered `7.0.x`). A `6.1.5` proves **nothing**: every Gen7
@@ -86,7 +86,7 @@ password setup.
    earlier setup, ask the person whether to remove them.
 6. **Verify.** Run `jet-key status` (the key's name, level and end date) and one read,
    `jet-key call getUserInfo`. Tell the person the key's level: a key at level Read only reads and changes
-   nothing, and Read only is the only level today.
+   nothing, and Read only is the level a key gets.
 7. Then do "Record the JET version" and "`.gitignore`" below as for a password.
 
 **The key never passes through you.** Never ask for an access key in the chat, and never use one that
@@ -157,7 +157,7 @@ Parse the response:
 
 | Outcome | Indicator | Next step |
 |---------|-----------|-----------|
-| Success | Response contains `session_key` | Done. Mention `user_type` returned (admin vs user) so user knows their access level. |
+| Success | Response contains `session_key`, and no `passkey_required: true` (Common errors below) | Done. Mention `user_type` returned (admin vs user) so user knows their access level. |
 | Bad credentials | `"Invalid credentials"` or `status: error` | Re-prompt password (don't show old). Check the username's casing — it must match the account exactly. |
 | Wrong project | Auth response is `status: error` and credentials are known to be correct | Re-confirm `project` value with user. Case-sensitive, must match the project exactly as named on the JET deployment. |
 | Network/DNS | Connection refused, timeout, DNS failure | URL/host is wrong, server is down, or firewall blocks. Confirm host in browser. |
@@ -200,6 +200,7 @@ If they're switching projects mid-session: ask whether to overwrite `.env` or sa
 | `"Invalid credentials"` with the right password | Username case does not match | The **username is case-sensitive** (unlike `project`) — enter it exactly as created |
 | Connection refused / timeout | Host URL wrong, server down | Confirm by opening host in browser |
 | `403 Forbidden` | Network or firewall blocking | Check user's network policy |
+| `authenticate` succeeds with `passkey_required: true`, then every call answers `second_step_needed` or `second_step_setup_needed` (`reason: passkey_required`) | Gen7 (engine extension 1.178.0 or later): the project makes its admins use a passkey, and a script cannot | Do not retry. Sign in with an access key (above), or ask for an account that is not a project admin |
 | `.env` write permission denied | Working directory not writable | Have user `cd` to a writable path first |
 
 ## Cross-references

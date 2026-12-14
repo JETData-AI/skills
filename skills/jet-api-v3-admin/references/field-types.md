@@ -25,7 +25,7 @@ Use as `field_type` value in `createFieldMapping`. See [`/jet-api-v3`](../../jet
 | Dropdown (static) | `dropdownprepopulated` | Validated against `dropdowndata` if set |
 | Barcode | `barcode` | None |
 | Phone | `phone` | Yes — rejects free text |
-| List | `list` | Yes — rejects a value outside the list |
+| List | `list` (Link to a record) | Yes. The value is the `id_row` of a record of the linked form (`id_listbox`). Gen7 from engine extension 1.172.0 refuses a number that no record of that form has now |
 | Memo | `memo` | None. Pairs with the `onMemoChange` trigger event |
 | Textbox | `textbox` | None |
 

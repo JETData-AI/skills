@@ -125,7 +125,7 @@ curl -X POST "{host}/api_v3/api.php" \
 | `failed => <action> (<why>)` | The condition was met and the step failed: a request answered with HTTP 400 or more or not at all, an AI job that could not be queued, a refused `deleteRecord`, a refused or failed `deleteAllRecords`, an error inside the step | Gen7 |
 | neither | The condition was not met; the row shows the condition with the values put in | both |
 
-A failed row is written **even when the automation keeps no history** (`history_status=0`), so a failure is never silent on Gen7. Verified there: a GET to a missing page logged `failed => https://jet.your-company.example/missing.php?rec=4&token=[[JETKEY:NOTIFY_TOKEN]] (the request was answered with HTTP 404)`, and a request to a dead address logged `failed => ... (no answer ...)` with history off. On JET 6.1 both would read `run =>`.
+A failed row is written **even when the automation keeps no history** (`history_status=0`), so a failure is never silent on Gen7. Verified there: a GET to a missing page logged `failed => https://jet.your-company.example/missing.php?rec=4&token=[[JETKEY:NOTIFY_TOKEN]] (the request was answered with HTTP 404)`, and a request to a dead address logged `failed => ... (no answer ...)` with history off. On JET 6.1 both would read `run =>`. Two newer reasons on Gen7: a record another save held for more than 10 seconds (engine extension 1.175.0, with "Automations start other automations" on) and a Link to a record value that names no record of the linked form (1.172.0); both are in [engine-differences.md](engine-differences.md).
 
 ### `getTriggerHistoryStats`
 

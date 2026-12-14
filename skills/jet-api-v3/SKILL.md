@@ -1,11 +1,11 @@
 ---
 name: jet-api-v3
-description: 'JETData.AI API V3 reference: session-based, user-aware. Use for record CRUD (create/read/update/delete records), search/filter, sub-records (form + subform), file attachment via file-type fields, resource rooms (multi-file storage per record) in apps where user is logged in. Includes auth flow, curl examples, field prefixes (Search_/Form_/Subform_), field types reference, and error decoding. Also what a Gen7 server adds and changes: queryRecords and aggregateRecords, the record Trash, long operations as jobs, the file gate, renewSession, field rules checked on save. And how to call with an access key through jet-key (Gen7, access keys switched on). NOT for anonymous public forms (use jet-api-v2) or form/field configuration (use jet-api-v3-admin). [v2.7.1 · JET 6.1 + Gen7]'
+description: 'JETData.AI API V3 reference: session-based, user-aware. Use for record CRUD (create/read/update/delete records), search/filter, sub-records (form + subform), file attachment via file-type fields, resource rooms (multi-file storage per record) in apps where user is logged in. Includes auth flow, curl examples, field prefixes (Search_/Form_/Subform_), field types reference, and error decoding. Also what a Gen7 server adds and changes: queryRecords and aggregateRecords, the record Trash, long operations as jobs, the file gate, renewSession, field rules checked on save. And how to call with an access key through jet-key (Gen7, access keys switched on). NOT for anonymous public forms (use jet-api-v2) or form/field configuration (use jet-api-v3-admin). [v2.8.0 · JET 6.1 + Gen7]'
 metadata:
-  version: "2.7.1"
+  version: "2.8.0"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v3"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V3 — user-aware records
 
-> **Skill version 2.7.1** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. Verified against JET 6.1 (`version.txt` 6.1.5, API v3) and, for the section **On a Gen7 server** ([gen7-differences.md](references/gen7-differences.md)), against a Gen7 server (engine extension **1.51.0**, checked 9 Nov 2026). On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.8.0** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. Verified against JET 6.1 (`version.txt` 6.1.5, API v3) and, for the section **On a Gen7 server** ([gen7-differences.md](references/gen7-differences.md)), against a Gen7 server (first checked at engine extension **1.51.0**, 9 Nov 2026; later additions name their version, up to **1.178.0**, 11 Dec 2026). On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 > **Two engines.** This file and its reference files describe JET 6.1, except the three named `gen7-*.md`. A Gen7 server accepts all of it, adds methods (filtered reads that AND, a record Trash, jobs for long operations) and differs in a dozen behaviours, among them field rules checked on every save and uploaded files served only to signed-in users. If `getApiInfo` answers, you are on Gen7: read [gen7-differences.md](references/gen7-differences.md) before writing code against the rest.
 
@@ -56,6 +56,8 @@ file is only read by someone who knows to open it.
   `order` only reverses insertion order: nothing sorts by a field on the server.
 - **`searchRecords` matches partially and case-sensitively and needs a `Search_` filter;
   `searchAndUpdateRecords` matches exactly.** Always check `records_updated`: `0` is not an error.
+  On JET 6.1 a `Search_` name that is not a field is skipped, so a search-and-update or delete
+  writes on the other filters: check every name. Gen7 from extension 1.175.0 refuses it.
 - **`searchAndDeleteSubformRecords` with no filter deletes every subform row of every record** on
   JET 6.1, and answers `success`. Run `getSubformRecords` with the same filter first. Gen7 refuses.
 - **`createSubformRecord` must name exactly one owning record**: `id_record`, or a `Form_<field>`

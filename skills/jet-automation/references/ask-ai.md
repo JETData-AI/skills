@@ -109,12 +109,22 @@ curl -s -X POST "{host}/api_v3/api.php" \
 | `send_fields` | Comma list of 1 to 50 field names whose values go to the model. Send only what the task needs |
 | `fill_fields` | JSON list of 1 to 20 `{"field": ..., "hint": ...}`. The hint (up to 300 characters) tells the model what belongs in that field |
 | `empty_only` | `1` (default) fills a field only while it is empty; `0` overwrites |
-| `fill_from_sent` | `0` (default) or `1`. `1` lets the step fill from the other sent fields when a file could not be sent, see **Files in the fields a step sends** below. Anything else answers `fill_from_sent must be 0 or 1` |
 | `id` | Send it to update an existing step |
 
 Field types a step can fill: `text`, `textarea`, `memo`, `email`, `phone`, `url`, `dropdown`, `barcode` (as text), `numeric` and `currency` (as a number), `date`, `checkbox` (Yes or No), and `dropdownprepopulated` (the model must pick one of the field's options). Any other type is refused, as is a name the form does not have (`fill_fields[0]: the form has no field named Nope`). Every value the model returns goes through the field's normal validation before it is written; one that fails is dropped and listed under `problems`.
 
 `getAISteps` (`id_form` optional) lists steps; `deleteAIStep` (`id`) removes one and closes its waiting jobs. Remove the automation's `askAI` action first: an automation naming a deleted step queues nothing.
+
+**Fields protected from AI (engine extension 1.173.0 or later).** A field with `ai_protect` on
+(`/jet-api-v3-admin` → gen7-site-admin.md) goes to the model as a stand-in made of its label and a number,
+such as "Holder 1". The same value gets the same stand-in within one call, also across protected fields.
+The step answer (`saveAIStep`, `getAISteps`) adds `protected_fields`, the sent fields that go as stand-ins,
+and `keeps_standins`, the filled fields that will hold the stand-ins and not the real values. A filled field
+gets the real values back only when everyone who may see it may also see every protected field the step
+sends; otherwise it keeps the stand-ins. `askAI` with a template and a record, and a profile that reads
+records, send stand-ins too and put the real values back for the person who asked, for fields that person
+may see. When the setting cannot be read nothing is sent:
+`The fields protected from AI could not be read, so nothing was sent to the AI. Try again.`
 
 ### 4. Test the step on one record
 
@@ -131,36 +141,14 @@ curl -s -X POST "{host}/api_v3/api.php" \
   "sent": { "Description": "My Billing statement is wrong" },
   "usage": { "input_tokens": 68, "output_tokens": 18 }, "model": "model-name", "ms": 42 }
 ```
-`would_write` is what a real run would store, `kept` the fields left alone because they already hold a value (`empty_only`), `problems` the values dropped and why, `sent` exactly what left the server. The call is real: it counts against the profile's limits and the service's bill.
+`would_write` is what a real run would store, `kept` the fields left alone because they already hold a value (`empty_only`), `problems` the values dropped and why, `sent` exactly what left the server: a protected field shows its stand-in there. From engine extension 1.173.0 the answer adds `protected_fields`, `keeps_standins` and `standins` (how many stand-ins the call used). The call is real: it counts against the profile's limits and the service's bill.
 
-### Files in the fields a step sends
-
-A field in `send_fields` may hold a file. **PNG and JPEG pictures go to the model as pictures.** Any
-other file is not sent, and the step says so instead of letting the model guess: the field is listed
-under `problems` with the file's name and the reason.
-
-| In the field | `reason` |
-|---|---|
-| A PDF | `file not sent: PDF files are not sent` |
-| An audio file | `file not sent: audio files are not sent` |
-| A text file | `file not sent: text files are not sent` |
-| A GIF | `file not sent: only PNG and JPEG pictures are sent` |
-| Typed text and no upload | `file not sent: the field holds no uploaded file` |
-
-```json
-"problems": [ { "name": "Scan", "file": "invoice.pdf", "reason": "file not sent: PDF files are not sent" } ]
-```
-
-When a file is not sent, the model is not called and nothing is filled: `testAIStep` answers an empty
-`would_write`, and the job of a real save ends `skipped` with
-`"message": "Skipped: nothing filled, 1 file not sent"`.
-
-**`fill_from_sent=1` fills from what was sent.** The model is then called with the other sent
-fields, is told which file it was not given, and fills what those fields support; the file stays
-listed under `problems`. A record whose only sent value is the unsent file is still skipped.
-
-To have a PDF or a recording read, send a picture of the page (PNG or JPEG), or put its text into a
-field the step sends.
+**A Currency field goes with its currency (engine extension 1.176.0 or later).** The step sends the stored
+number followed by the field's currency setting: `Amount: 4500000 IDR`, in automation runs and in
+`testAIStep`, whose `sent` shows it the same way. Three letters are sent as a code in capitals; a symbol of up
+to four characters is sent as it is. A Currency field with no currency set, an empty value and a field
+protected from AI go as before. A Currency field the step fills still gets a plain number. Before 1.176.0 the
+model got the bare number and could take it for another currency: name the currency in `instructions` there.
 
 ### 5. The automation
 
@@ -197,8 +185,7 @@ curl -s -X POST "{host}/api_v3/api.php" \
 
 1. The save answers at once. The step queues one **AI job** for the record and run history says which: `"action": "run => step=7 (job 12)"`.
 2. The job calls the model, validates each value and writes the fields. In the check above the job was done within the second and the record read back with `Category: "Access"` and the summary filled. A real model takes as long as the model takes; the save never waits for it.
-3. That write runs the form's `update` automations like any other update, with one exception: it queues no Ask AI step, neither the same one nor another on the form, so a step on `add/update` cannot loop on its own write. Run history says so: `run => step=7 (skipped: This save was made by an AI step)`. One waiting job per step and record: a second save while a job waits queues nothing new.
-4. Each Ask AI step is queued on its own, and none waits for another. When one answer depends on another, ask for both in one step. A second step that reads what the first filled runs on the next save a person makes.
+3. That write runs the form's `update` automations like any other update, with one exception: it does not queue the same AI step again, so a step on `add/update` cannot loop on its own write. One waiting job per step and record: a second save while a job waits queues nothing new.
 
 Read the jobs (admin; filters `id_form`, `id_step`, `id_row`, `status`; `limit` / `offset`):
 ```bash
@@ -213,12 +200,12 @@ curl -s -X POST "{host}/api_v3/api.php" \
     "problems": [], "fill_fields": [], "input_tokens": 68, "output_tokens": 18, "ms": 44,
     "created_at": "2026-11-09 09:51:19", "finished_at": "2026-11-09 09:51:19", "next_try_at": "" } ] }
 ```
-`status` is `queued`, `running`, `done` or `failed`, or `skipped` when the job is set aside and not tried again: the profile's daily total was reached (engine 1.95.0), or a file could not be sent (Files in the fields a step sends, above). A user who can open the record (no admin needed) can ask what is in flight for it with `getAIRecordJobs` (`id_form`, `id_row`), which answers `{"status":"success","pending":[],"recent":[{"id":12,"status":"done","fields":["Category","Summary"],...}]}`: enough for a UI to show "filling in" on those fields, with no prompt, answer or setting in it.
+`status` is `queued`, `running`, `done` or `failed`, or `skipped` when the profile's daily total was reached (engine 1.95.0). A user who can open the record (no admin needed) can ask what is in flight for it with `getAIRecordJobs` (`id_form`, `id_row`), which answers `{"status":"success","pending":[],"recent":[{"id":12,"status":"done","fields":["Category","Summary"],...}]}`: enough for a UI to show "filling in" on those fields, with no prompt, answer or setting in it.
 
 ### Jobs run unattended
 
 - The server runs due AI jobs **every minute** on its own. Nothing has to poke them, and a job left behind by a busy moment is picked up on the next minute.
-- A job that fails is tried again a minute later, up to **3 tries**; `next_try_at` says when. A job that waits for another try already reads `failed`: it is final once `next_try_at` is empty. "Waiting for the profile limit" (the per-minute cap) puts the job back for the next minute and does not use up a try.
+- A job that fails is tried again a minute later, up to **3 tries**; `next_try_at` says when. "Waiting for the profile limit" (the per-minute cap) puts the job back for the next minute and does not use up a try.
 - A failure that a retry cannot change is final at once: the service refused the request itself (HTTP 400 to 499 other than 408 and 429), the profile is off, the monthly tokens are used up, the key is missing or not allowed for the host, or the record or the step no longer exists. The reason is in `message`.
 - `runAIJobs` (admin) runs up to 10 waiting or retryable jobs now and answers `{"status":"success","ran":0}`.
 
@@ -271,7 +258,9 @@ Gen7 server → More record-level methods. A custom page does not write the step
 `setAIReading` (admin, `on` = 1 or 0) is the project's switch: `on=0` stops every running question
 at its next step. `getAIProfiles` answers `reading` (the server's and the project's switch) and
 `reading_off` (empty while reading is allowed, otherwise why not). `getAICalls` also takes the
-statuses `running`, `cancelled` and `stopped`, and answers each call's steps and reads.
+statuses `running`, `cancelled` and `stopped`, and answers each call's steps and reads. From engine extension 1.173.0
+each call also answers `protected: [{form, field, values}]`: which fields went out as stand-ins and how many
+values. The log keeps the text with the stand-ins, never the real values.
 
 #### Setting the reading list
 

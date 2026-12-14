@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Official JETData.AI skills for AI coding agents.",
-    "version": "3.3.2"
+    "version": "3.4.0"
   },
   "plugins": [
     {

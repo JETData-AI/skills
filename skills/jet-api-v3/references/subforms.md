@@ -78,6 +78,7 @@ curl -X POST "{host}/api_v3/api.php" \
 **Targeting rules (server-enforced):**
 - Calls without a filter are rejected: `"Form filter required: createSubformRecord must target a specific form record. Use Form_ prefix on a unique field, or pass id_record with the form record id_row."`
 - Calls where the `Form_*` filter matches multiple form records are rejected: `"Filter matched N form records - refine to exactly one. createSubformRecord targets a single form record."`
+- Two or more `Form_` filters find the one record that matches all of them only on a Gen7 server from engine extension 1.174.0. Before that, and on JET 6.1 ○, two filters match nothing (`"No form record matched the supplied filter"`): use one filter on a unique field, or `id_record`.
 - Calls where `id_record` points to a non-existent form record return: `"No form record matched the supplied filter"`
 - Use real field names with the `Form_` prefix. System columns (like `id_row`) are not searchable via `Form_` — pass `id_record` instead for id-based targeting.
 - To create a subform row without linking it to a form record (orphan), use plain `createRecord(id_form=<id_form-of-subform>)` on the subform's own `id_form`. Orphans exist in the subform table but are not returned by `getSubformRecords`.

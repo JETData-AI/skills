@@ -263,3 +263,34 @@ curl -X POST "{host}/api_v3/api.php" \
   -F "id_trigger=50" \
   -F "new_name=Set status on add v2"
 ```
+
+## Reading with an access key (Gen7, engine extension 1.174.0 or later)
+
+A key at any level reads `getTriggers`, `getTrigger`, `getTriggersByEventType`, `getTriggersByActionType`,
+`exportTriggers`, `getTriggerHistory` and `getTriggerHistoryByForm`, when its person is a project admin, as in
+JET7. For anyone else: `{"status":"error","code":"access_key_closed","message":"An access key reads the automations of a form only when its person is a project admin, as in JET7. This key's person is not a project admin."}`
+(for the run history: "An access key reads the run history of automations only when ..."). Checked on a Gen7
+server on 11 Dec 2026.
+
+- **Steps that can hold a secret come back without their text.** The name, event, condition, order, schedule
+  and step types stay. The text is given for the record steps (`newRecord`, `updateRecord`, `updateRecordAll`,
+  `deleteRecord`, `copyRecord`, `moveRecord`, `deleteCurrentRecord`, `copyAllRecords`, `moveAllRecords`,
+  `deleteAllRecords`, `setCurrentEventValues`), `sendEmail`, `sendNotification`, `showPopup`, `STOP`, and for
+  `askAI` when it is the plain `step=<id>`. Every other step's text is empty: web calls, database steps,
+  custom scripts, custom actions, any other type.
+- Each automation carries `left_out_steps: [{step, type, why}]` (`step` counted from 1; `[]` when nothing was
+  left out) and the answer's `warnings` names each one: `Automation 31 "Notify ERP", step 2 (httpRequestPOST): its text is left out, because a web call can hold a secret in its address, headers or body. An access key never reads it.`
+  So an empty step with an entry in `left_out_steps` is hidden, not empty. Never write it back as it came.
+- `exportTriggers` made with a key marks its `export_data`: `made_with_access_key: true`, `complete` (true
+  only when no step was left out), `steps_left_out`, and a `note` when some were. It is not a full copy:
+  importing it brings those steps back empty.
+- **Run history.** Runs are listed only for forms whose every record the key's person may read; on a form
+  where they see only some records, the runs are left out whole and a warning says so. Where the form has a
+  field the key may not read, or the automation looks up values beyond its form, was changed after the run or
+  is gone, the run's condition, step text and step time are left out; posted values are given only for fields
+  the key may read.
+- Still closed to every key: `getTriggerActions` ("An access key cannot read the custom actions of automations
+  for now: their text could hold a secret.") and `getScheduledJobs` ("An access key cannot read the scheduled
+  steps of automations for now: their text could hold a secret.").
+- The words come in the language of `lang=` (en, id, zh, ja), else `Accept-Language`, else English. Go by
+  `code`, `left_out_steps` and `complete`, not by the words.

@@ -4,8 +4,8 @@ description: 'JET-specific mechanics for HTML/JS apps embedded in JETData.AI cus
 metadata:
   version: "2.5.0"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v3"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Custom UI — How the WebView pipe works
 
-> **Skill version 2.5.0** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. The theme part of **On a Gen7 server** ([gen7-pages.md](references/gen7-pages.md)) (Dark and light) was checked in a real browser against engine extension 1.56.0 and JET7 7.34.0 on 10 Nov 2026. Verified against JET 6.1 (`version.txt` 6.1.5, API v3) and, for the section **On a Gen7 server** ([gen7-pages.md](references/gen7-pages.md)), against a Gen7 server in a real browser (engine extension 1.48.0, checked 9 Nov 2026). `renderCustomUI` and the frame behaviour are unchanged in extension 1.49.0-1.51.0, so that section was not re-checked in a browser at 1.51.0. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.5.0** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. The theme part of **On a Gen7 server** ([gen7-pages.md](references/gen7-pages.md)) (Dark and light) was checked in a real browser against engine extension 1.56.0 and JET7 7.34.0 on 10 Nov 2026. Verified against JET 6.1 (`version.txt` 6.1.5, API v3) and, for the section **On a Gen7 server** ([gen7-pages.md](references/gen7-pages.md)), against a Gen7 server in a real browser (engine extension 1.48.0, checked 9 Nov 2026). `renderCustomUI` and the frame behaviour are unchanged in extension 1.49.0-1.51.0, so that section was not re-checked in a browser at 1.51.0. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 > **Two engines.** This file describes JET 6.1 and the JET mobile app. On a Gen7 server the Gen7 screens show the same page inside a frame: nearly everything here still holds, but a page must never reload itself, and it gets a session of its own. Read [gen7-pages.md](references/gen7-pages.md) before shipping to one.
 

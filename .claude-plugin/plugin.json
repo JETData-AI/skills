@@ -1,6 +1,6 @@
 {
   "name": "jetdata",
-  "version": "3.3.2",
+  "version": "3.4.0",
   "description": "Skills that teach AI coding agents to build on the JETData.AI data platform: records API, admin setup, automations, custom UI and brand.",
   "author": {
     "name": "JETData.AI",

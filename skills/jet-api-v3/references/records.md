@@ -330,7 +330,7 @@ curl -X POST "{host}/api_v3/api.php" \
 - `Search_Name=John` matches "John Doe", "Johnny" (LIKE match) — but also matches everything *containing* the string. A numeric filter like `Search_Code=5` matches `"5"` AND `"15"` AND `"25"` etc. — narrow with longer values or post-filter client-side when exact match matters.
 - Provide at least one `Search_` filter. A call with no filter returns an error (`"No search filters provided. Use Search_ prefix for search fields"`); a wildcard `Search_Text=%` still matches broadly, so use a real value to scope the result.
 - `Search_` only works with user-defined field names. For ID lookup use `getRecord` with `id_row`.
-- **Check a search that uses more than one `Search_` filter.** On the servers checked (a 6.1.5 core in October 2026, a Gen7 server on 9 Nov 2026) a call with two filters answered `count: 0` although a record matched both, while each filter on its own found it. Until your server is known to combine filters, run one filter and narrow the rest in your code, or on a Gen7 server use `queryRecords`, which ANDs up to 20 filters. On a Gen7 server at engine extension 1.167.0 (8 Dec 2026) calls with two and with three `Search_` filters found exactly the records that matched all of them; check your own server before relying on it.
+- **Check a search that uses more than one `Search_` filter.** On the servers checked (a 6.1.5 core in October 2026, a Gen7 server on 9 Nov 2026) a call with two filters answered `count: 0` although a record matched both, while each filter on its own found it. Until your server is known to combine filters, run one filter and narrow the rest in your code, or on a Gen7 server use `queryRecords`, which ANDs up to 20 filters. A Gen7 server at engine extension 1.174.0 or later combines the filters of `searchRecords` too.
 
 ### `searchAndUpdateRecords`
 
@@ -352,5 +352,13 @@ curl -X POST "{host}/api_v3/api.php" \
 ```
 
 **Always check `records_updated`.** If 0, no records matched (silent — no error). Verify your filter is correct.
+
+**Two or more `Search_` filters.** On JET 6.1 (read in the engine, not exercised there ○), and on a Gen7 server
+before engine extension 1.174.0, they match nothing and the call answers success with `records_updated: 0`: send
+one filter there and check the rest in your code. From 1.174.0 a record is updated when it matches every filter.
+
+**Every `Search_` name must be a field you can see, spelt exactly.** On JET 6.1 a name that is not one (a typo, the
+wrong case, a field hidden from you) is skipped and the update runs on the other filters, so it reaches more records
+than you meant. Gen7 from engine extension 1.175.0 refuses the call and writes nothing: see [gen7-differences.md](gen7-differences.md).
 
 **Verify:** Run `searchRecords` with the same `Search_*` filter — all matched rows should now show the new field values. Note `searchAndUpdateRecords` is exact-match while `searchRecords` is LIKE/partial — results may differ if your filter relies on partial matching.

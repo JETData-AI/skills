@@ -68,6 +68,31 @@ are `allow`, `passwordless`, `require_admins`, `unused_days`, `reset_removes`, a
 host the passkey is bound to, which the server derives from its own hostname. A passkey made against one `rp_id` does
 not work on another host, so **a site that changes hostname invalidates every passkey**.
 
+**`require_admins` is kept by the server (engine extension 1.178.0 or later, 11 Dec 2026).** With passkeys
+allowed, `require_admins` on and passkeys among the allowed second steps, a project admin who signs in any way
+but with a passkey (`authenticate`, `ssoLogin`, `changeExpiredPassword`) still gets `status: success` and a
+`session_key`, and the answer adds `passkey_required: true`. That key opens only `get2FAStatus`,
+`getPasskeyStatus`, `passkeyStepOptions`, `passkeyStepVerify`, `getSecurityPolicy` (without the admin part) and
+`logout`, and `passkeyEnrolOptions` / `passkeyEnrol` only while the person has no passkey at all. Every other
+method answers:
+
+    {"status":"error","code":"second_step_needed","methods":["passkey"],"reason":"passkey_required",
+     "message":"This project requires admins to use a passkey. Use your passkey to finish signing in."}
+
+or, for a person with no passkey yet, `code: second_step_setup_needed` and "This project requires admins to
+use a passkey. Add a passkey to finish signing in." Passing an emailed code or an authenticator code does not
+free the key: only `passkeyStepVerify` does, and the keys made from it (`renewSession`) stay free. Before
+1.178.0 only the JET7 screens applied the rule, and a password alone gave a full session.
+
+- The rule is read at every call: switching it off, or the person no longer being an admin, frees a held key
+  at once. A key issued before the rule was switched on is not held.
+- **A script cannot pass a passkey step.** An integration that signs in as a project admin with a password
+  stops working when this rule goes on. Before switching it on, move such integrations to an access key
+  (`/jet-setup`) or to an account that is not a project admin.
+- The older sign-in doors that cannot show a passkey step refuse a covered
+  admin: "This project asks for a second sign-in step, which cannot be done here. ..." ○
+- Checked on a Gen7 server on 11 Dec 2026.
+
 | Method | Who | Notes |
 |---|---|---|
 | `getPasskeyStatus`, `listMyPasskeys` | session | `my_passkeys`, `required_for_me`, `signed_in_with_passkey`; `passkeys: []` with the settings |
@@ -132,8 +157,8 @@ a person's own key methods are there too). Off until a project admin switches it
 
 | Method | Params | Answer |
 |---|---|---|
-| `getAccessKeySettings` | none | `on`, `who` (who may hold keys), `who_choices`, `max_keys` (5 active keys a person), `days_default` (90), `calls_per_minute` (300 a key), `levels` (`["read"]` today), `active_keys`, `people_with_keys` |
-| `setAccessKeySettings` ○ | `on` (0 or 1) and/or `who` (`admins`, `admins_local` or `everyone`), then the admin's password and a second check | `changed` (in words), `keys_ended`, and the settings as above. Narrowing `who` **ends at once** every key of a person who may no longer hold one; they get a notice. Sending neither: `nothing to change: send on and/or who` |
+| `getAccessKeySettings` | none | `on`, `who` (who may hold keys), `who_choices`, `max_keys` (5 active keys a person), `days_default` (90), `calls_per_minute` (300 a key), `levels` (the levels a key may have in this project, such as `["read"]`), `active_keys`, `people_with_keys` |
+| `setAccessKeySettings` ○ | `on` (0 or 1) and/or `who` (`admins`, `admins_local` or `everyone`), then the admin's password and a second check | `changed` (in words), `keys_ended`, and the settings as above. Narrowing `who` **ends at once** every key of a person who may no longer hold one; they get a notice. Sending none of the settings: `nothing to change: send on, who and/or max_level` |
 | `adminListAccessKeys` | none | `keys`: every person's active keys and those that ended in the last 90 days (at most 500), each as a person's own list shows it plus `id_user`, `username` and `person`; and the settings as above |
 | `adminCancelAccessKey` ○ | `public_id` | `cancelled: true` and `key` (`cancelled: false`, "This key had already ended." for an ended one). Its session keys stop at their next call, and the owner is told (not when the admin cancels a key of their own) |
 | `adminGetAccessKeyActivity` | `public_id`; `days` (1 to 400, default 30) | As the owner's `getMyAccessKeyActivity`, with every form named and every address shown. `not_found`, "Access key not found." for an unknown `public_id` (checked) |
@@ -144,4 +169,8 @@ a person's own key methods are there too). Off until a project admin switches it
   the body answers `step: second_step` and an `ak_token`; call 2 (`ak_token`, `send_code=email`) emails a
   code; call 3 sends `ak_token` with `code`, `totp_code`, `recovery_code` or a passkey. **Leave this to the
   admin in JET7**: it needs their password and their second check, which never pass through an AI.
+- When the person has no second check that works, `createAccessKey` and `setAccessKeySettings` answer
+  `code: confirm_unavailable` with `reason`: `no_email` ("This needs a second check. No code can reach you, as your account has no email address: set up two-step sign-in.")
+  or `no_mail_server` ("This needs a second check. No code can reach you: set up two-step sign-in, or have a project admin set the project's mail server.");
+  also `setup_first` and `no_account`. Go by `reason`; the sentence changed in engine extension 1.174.1 ○.
 - A person's key never appears in any answer, only its `public_id` and a description of it.

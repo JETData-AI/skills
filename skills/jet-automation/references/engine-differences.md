@@ -4,7 +4,7 @@
 
 ## Engine differences
 
-Everything the two engines do differently for automations, in one place. "Session API" is `/jet-api-v3`, "static-key API" is `/jet-api-v2`, "form UI" is JET's own record screens. JET 6.1 behaviour is as observed in October 2026; Gen7 behaviour was checked on a live Gen7 server on 9 Nov 2026 (engine extension **1.51.0**).
+Everything the two engines do differently for automations, in one place. "Session API" is `/jet-api-v3`, "static-key API" is `/jet-api-v2`, "form UI" is JET's own record screens. JET 6.1 behaviour is as observed in October 2026; Gen7 behaviour was checked on a live Gen7 server on 9 Nov 2026 (engine extension **1.51.0**). A row that names a later engine extension version describes that version; ○ marks what was not exercised.
 
 **Tell them apart first:** `getActionTypes` holds `askAI` on Gen7 and not on JET 6.1; `getApiInfo` / `getExtMethods` answer on Gen7 (look for the method you need) and answer `"Invalid or missing method parameter"` on JET 6.1. The version number (`6.1.5`) can be the same on both.
 
@@ -36,6 +36,9 @@ Everything the two engines do differently for automations, in one place. "Sessio
 | Automations of a missing form | No way to list them | `getOrphanTriggers`, exact total; `deleteTrigger` removes one |
 | Dry run of a whole automation | Not available | `testTrigger`: writes, sends and queues nothing; exact match counts, resolved email, URL and host, keys as `[[JETKEY:NAME]]`; admin only |
 | Mail server per email step | The project's SMTP settings | Also a fifth `sendEmail` slot `server=<id>` (Admin > Email servers, `getMailServers`) |
+| Two automations that change one record at the same moment | Both write; one amount can be lost ○ | With "Automations start other automations" on (engine extension 1.175.0 or later): Update matching records (`updateRecord`) and the update half of Add or update reserve each record they change, on a form with an active automation that runs on a change, until the automations that write starts have finished. A record not had within 10 seconds is not changed and the step is logged `failed =>`, naming it: `record 12 of form 7 was not changed: another save or automation held it for more than 10 seconds`; the other records are changed, and the save that started the automation still succeeds. Other reasons in the same place: `... and this save had already waited 10 seconds for another record`, `another save or automation was waiting for a record this one holds, so waiting for it would never end`, `it was moved or deleted while the step waited for it` |
+| A step that writes a Link to a record value (`list`) | Any number is written | Engine extension 1.172.0 or later: a value the step makes new or changes must be the `id_row` of a record that is in the linked form now. Otherwise the step writes nothing and is logged `failed =>` with the field and the reason (Set values, Create a record, Update this record, Update matching records, Add or update). Copy and move steps carry links as they are. `testTrigger` does not preview this check ○ |
+| A new record made by a Create a record step (`newRecord`) | Holds what the step sets | Engine extension 1.171.0 or later: fields the step leaves out get their default value, as every new record does. `testTrigger`'s preview of the new record does not show the defaults ○ |
 
 **Writing one script for both.** Detect once, then branch only where the table says so:
 

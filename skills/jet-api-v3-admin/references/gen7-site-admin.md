@@ -26,8 +26,7 @@ curl -s -X POST "{host}/api_v3/api.php" -F "method=getTrash" -F "project=myproje
 | `emptyTrash` ○ | `confirm=EMPTY` | Removes every trashed form for good |
 
 A form in the Trash is out of every listing and its automations do not run; its name is free to use
-again. Its records are closed with it: reading, searching, adding and changing them all answer
-`This form is in the Trash. Restore it to use it again.` until `restoreFromTrash`. A purge cannot be undone: show `getTrash`'s counts to the person and get the name from them.
+again. A purge cannot be undone: show `getTrash`'s counts to the person and get the name from them.
 Archiving (`updateForm is_active=0`, `getDeletedForms`, `restoreForm`) still exists and is a separate
 thing: a trashed form is not listed by `getDeletedForms`.
 
@@ -98,6 +97,53 @@ are all options (it came from an import); a value that is itself one option is o
 - Who: project admins, or an app manager with Forms for the form's app.
 - Refusals: `field_name is required`, `Field not found` (`code: not_found`), `field_name: 'Visitor_Code' is
   not a Dropdown field`, and on a very large form `Database query failed or took longer than 15 seconds`.
+
+### A field's default value
+
+From engine extension 1.171.0 (11 Dec 2026) a field can carry a default value, and the server puts it into
+every new record that does not send the field (what a save does with it: `/jet-api-v3` →
+[gen7-differences.md](../../jet-api-v3/references/gen7-differences.md)). Before, only `date` and `datetime`
+fields had one and only the record screen filled it in, so a date default set earlier now also reaches records
+added by API, import, share link, V2 key and automation. Checked on a Gen7 server on 11 Dec 2026.
+
+| Method | Params | Answer |
+|---|---|---|
+| `createFieldMapping`, `updateFieldMapping` | `default_value` or `set_def_date_time`: two names for one setting, up to 100 characters; empty clears it. Field types: `date`, `datetime`, `dropdownprepopulated`, `dropdown`, `text`, `textbox`, `textarea`, `memo`, `email`, `phone`, `url`, `barcode`, `numeric`, `number`, `currency` | Stored as a new record gets it: a date as `2027/12/31`, a date and time as `2026/12/24 09:00`, a number in plain digits |
+| `getFieldMappings` | as before | `set_def_date_time` and `default_value` on each field, the same value under both names; `""` when there is none (no longer `null`) |
+| `getFieldsForView` | as before | `set_def_date_time` |
+| `getPublicForm` | as before | `default` on each field: the value a new record gets, `""` when there is none or it no longer passes the field's checks |
+
+The default must be a value the field itself would accept. Refused, and nothing saved:
+
+- both names sent with different values: `Send the default value once: set_def_date_time and default_value are the same setting, and they differ here. Nothing was saved.`
+- another field type: `A default value can be set only on a choice, text, number, date or date-and-time field, for field 'Photo'`
+- a field with No duplicates: `A field with No duplicates cannot have a default value: every new record would get the same value, for field 'Code'`
+- too long: `A default value holds up to 100 characters, for field 'Note': it has 120`
+- a Dropdown with no options: `Invalid option for dropdown field 'Status': it has no options yet, so it cannot have a default value`
+- not a date: `The default value is not a date, for field 'Due': use YYYY/MM/DD` (`... is not a date and time ...: use YYYY/MM/DD HH:MM`)
+- markup: `The default value holds markup that JET removes from saved values (a script, a frame, an event handler or a script address), so it cannot be a default, for field 'Note'. Nothing was saved.`
+- a field named `deleteRecord`, `moveRecord`, `ignoreAddingRecord`, `moveFromID` or `moveToID`: `A field named deleteRecord cannot have a default value: API V2 reads that name as a command`
+- a value the field refuses on a save (not one of the options, not a number, not an email, the input mask, too long, too short): the words that save gets.
+
+An `updateFieldMapping` that changes `dropdowndata`, `field_type`, `is_unique` or `unique_allow_samevalue` without
+sending a default clears a stored default that no longer fits, and says so:
+`"warnings": [{"field": "Status", "what": "the default value 'Pending' was cleared: it is no longer one of the options", "code": "default_cleared"}]`
+(also `a field of type <type> takes no default value`, `a field with No duplicates takes no default value`).
+
+### Protect from AI
+
+From engine extension 1.173.0 (11 Dec 2026) a field can be protected from AI: every path that sends record
+values to an AI model sends a stand-in such as "Holder 1" in place of the value, and an access key is never
+given the field. Checked on a Gen7 server on 11 Dec 2026.
+
+| Method | Params | Answer |
+|---|---|---|
+| `createFieldMapping`, `updateFieldMapping` | `ai_protect`: `1` or `0` | Only a field that holds one value: `text`, `textbox`, `email`, `phone`, `url`, `barcode`, `dropdown`, `dropdownprepopulated`, `dropdownusers`, `dropdownowneruser`, `userInsert`, `userUpdate`. Another type: `A field of type memo cannot be protected from AI (ai_protect): only fields that hold one value can (text, email, phone, web link, barcode, dropdowns, person, owner person, created by, last updated by). Long text, files, pictures, numbers and dates cannot.` Another value: `ai_protect must be 1 (protected from AI) or 0 (not protected).` |
+| `updateFieldMapping` with `field_type` | on a protected field | A protected field cannot become a type that cannot be protected: `This field is protected from AI, and a field of type memo cannot be. Turn off Protect from AI (ai_protect 0) before the field becomes this type. Nothing was saved.` |
+| `getFieldMappings` | as before | `ai_protect` on each field: `"1"` or `"0"` |
+
+It lowers what a model sees. It does not make data anonymous: numbers, dates, long text, files and anything a
+person types into a question still go as they are.
 
 ### A form's History
 
@@ -178,6 +224,7 @@ back within the save is left out.
   changed, deleted, restored or purged`, `from must not be after to`, `from must be a date (YYYY-MM-DD)
   or a date and time (YYYY-MM-DD HH:MM:SS)`.
 - A read with `keep_days` set also removes entries older than that, as the setting says.
+- With an access key (engine extension 1.174.0 or later) `getChangeLog` answers only the records and the fields the key may read: an entry that loses fields carries `fields_left_out` (a count), and `warnings` says so. Entries past the keeping time are left out and not removed. `setChangeLogSettings` stays closed to keys.
 
 ### System settings
 

@@ -26,6 +26,24 @@ false record: `A OR B`, `(A AND B) OR C`, `A AND (B OR C)`, `(float)'{Qty}'*(flo
 | `ischanged()` | Runs on every save path, with the stored previous values | Runs on form UI saves and static-key API writes. On session-API writes it does not run: the condition counts as not met |
 | `toTime()` | Runs on every save path and in `testTriggerCondition` | Same split: on session-API writes the condition counts as not met, and `testTriggerCondition` answers "Condition evaluation failed". Compare a zero-padded 24-hour text instead (`'{ClockOut}'>'17:00'`) |
 
+**Who is saving (Gen7, engine extension 1.168.0 or later).** `{siteusergroups}` holds the permission groups of
+the person whose save started the automation: the group names in name order, joined by commas with no space.
+Test for one group as a whole name, in a condition or a step:
+
+    in_array('Managers', explode(',', '{siteusergroups}'))
+
+- Only the groups the account is in. Being a project admin adds none.
+- A comma inside a group's name is written as `‚` (U+201A, a low comma), so a name never splits: write the
+  name with that sign when you test for such a group. A group whose own name holds `‚` is left out.
+- It is read when the automation runs. A step that waits runs as the person who saved, with the groups they
+  have then. `testTrigger` fills it with the groups of the admin who runs the test.
+- It is empty for a share-link submit and a static-key (V2) save (nobody is signed in), for an account that is
+  switched off, and when the groups cannot be read. So test for a group, never for the absence of one.
+- JET fills these values itself: `{siteusername}`, `{siteusernameunencoded}`, `{siteuseremail}`, `{sitename}`
+  and `{siteusergroups}`. A form field or a posted key with one of those names (any letter case) no longer
+  fills them, in a save or in `testTrigger`'s `test_data`. Before, a key `siteuseremail` sent with a save
+  filled `{siteuseremail}` in every step.
+
 **Examples**
 ```
 ischanged('{Status}','{Status_old}') AND '{Status}'=='Approved'

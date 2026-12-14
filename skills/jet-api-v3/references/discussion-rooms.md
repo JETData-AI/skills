@@ -22,9 +22,7 @@ Each record can carry a discussion thread — timestamped messages with author i
 > **Message text.** **1000 characters is a hard limit** — 1000 is accepted, 1001 is rejected, on both
 > `createDiscussionMessage` and `updateDiscussionMessage`. The rejection reads `"Failed to add message"`
 > (or `"Failed to update message"`), which does not mention length, so guard the length client-side and
-> show a counter rather than relying on the error to explain itself. **On a Gen7 server a longer message
-> is accepted and cut:** 1001 and 1500 characters both answer `Message added successfully` and are stored as their first
-> 1000 characters. The counter is the only guard there. A literal `+` in the text is stored as-is — send it directly. Messages are stored as sent — escape them when rendering into HTML so user content displays as text.
+> show a counter rather than relying on the error to explain itself. A literal `+` in the text is stored as-is — send it directly. Messages are stored as sent — escape them when rendering into HTML so user content displays as text.
 
 ### `getDiscussionRooms`
 

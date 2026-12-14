@@ -1,11 +1,11 @@
 ---
 name: jet-api-v2
-description: 'JETData.AI API V2 reference: anonymous public access via static API key (no user login). Use for public forms (contact forms, surveys, embeds). Covers all 14 methods (CRUD, search, sub-records), static key auth, field prefixes, and curl examples. NOT for user-aware data (use jet-api-v3) or form configuration (use jet-api-v3-admin). Says what differs on a Gen7 server: a form answers only with its own key, the key can be limited to some rights and an end date, and writes are checked. An access key is not a V2 key. [v2.6.0 · JET 6.1 + Gen7]'
+description: 'JETData.AI API V2 reference: anonymous public access via static API key (no user login). Use for public forms (contact forms, surveys, embeds). Covers all 14 methods (CRUD, search, sub-records), static key auth, field prefixes, and curl examples. NOT for user-aware data (use jet-api-v3) or form configuration (use jet-api-v3-admin). Says what differs on a Gen7 server: a form answers only with its own key, the key can be limited to some rights and an end date, and writes are checked. An access key is not a V2 key. [v2.7.0 · JET 6.1 + Gen7]'
 metadata:
-  version: "2.6.0"
+  version: "2.7.0"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v2"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V2 — anonymous public access
 
-> **Skill version 2.6.0** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. Verified against JET 6.1 (`version.txt` 6.1.5, API v3); the section **On a Gen7 server** was checked on a Gen7 server on 9 Nov 2026 (engine extension 1.48.0). Nothing in it changed in extension 1.49.0-1.51.0, so it was not re-checked at 1.51.0. What a limited key meets and the checks on a write ([gen7-keys-and-checks.md](references/gen7-keys-and-checks.md)) were checked on a Gen7 server on 30 Nov 2026 (engine extension 1.126.0). On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.7.0** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. Verified against JET 6.1 (`version.txt` 6.1.5, API v3); the section **On a Gen7 server** was first checked on a Gen7 server on 9 Nov 2026 (engine extension 1.48.0). It, what a limited key meets and the checks on a write ([gen7-keys-and-checks.md](references/gen7-keys-and-checks.md)) were last checked against engine extension 1.178.0 (11 Dec 2026). On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 V2 is for forms that don't require user login. Static API key per form. Most common use: public contact forms, public surveys, embedded forms on marketing sites.
 
@@ -42,7 +42,7 @@ The detail lives in these files, so that it is read only when it is needed. Each
 | [access-keys.md](references/access-keys.md) | `.env` says `JET_AUTH=jet-key` (Gen7) |
 | [records.md](references/records.md) | Any V2 record call: the five CRUD methods, `search`, `searchUpdate`, `searchAndDelete`, with worked calls and how to verify each |
 | [sub-records.md](references/sub-records.md) | Rows under a record through V2: `addSubRecord`, `searchUpdateSubRecords` and the other three, with their `S_`, `P_` and `C_` prefixes |
-| [gen7-keys-and-checks.md](references/gen7-keys-and-checks.md) | **The server is Gen7** and a call answers JSON with a `code` (`key_not_allowed`, `key_ended`, `form_in_trash`) or `Validation failed`, or you are about to write, search-and-change or delete there: what a key may do, the checks on a write, the filter rule, where a deleted record goes |
+| [gen7-keys-and-checks.md](references/gen7-keys-and-checks.md) | **The server is Gen7** and a call answers JSON with a `code` (`key_not_allowed`, `key_ended`, `form_in_trash`) or `Validation failed`, or you are about to write, search-and-change or delete there: what a key may do, the checks on a write (links and defaults too), the filter rule, where a deleted record goes |
 
 ## Conventions
 

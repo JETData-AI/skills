@@ -93,7 +93,7 @@ curl -X POST "{host}/api_v3/api.php" \
 | `field_masked` | On `text`: an input mask (`9` digit, `a` letter, `*` either, anything else literal). **Applied by the UIs only**; API writes store anything. On `displayQR`: the id of the source field |
 | `tips` | Helper text shown with the field |
 | `on_change_action` | Action to run when the field value changes (stored; not run by the API) |
-| `set_def_date_time` | On `date` / `datetime`: the value a new record starts with in the UIs (`YYYY/MM/DD` or `YYYY/MM/DD HH:MM`). API writes do not fill it |
+| `set_def_date_time` | On `date` / `datetime`: the value a new record starts with (`YYYY/MM/DD` or `YYYY/MM/DD HH:MM`). On JET 6.1 only the UIs fill it; API writes do not. On a Gen7 server from engine extension 1.171.0 it is a default value for choice, text and number fields too, and the server fills it in on every way of adding a record: see [gen7-site-admin.md](gen7-site-admin.md), "A field's default value" |
 
 > **Configure field attributes on create or update.** `createFieldMapping` persists these attributes on a new field, and `updateFieldMapping` applies them to an existing field. Pass an attribute on either call to set it up front or change it later.
 

@@ -23,13 +23,13 @@ required-parameter errors were exercised.
 | `exportRecords` | CSV or JSON of a form's visible fields into `generateUploads/`. The answer names it in `file`; fetch it with `downloadFile` (the folder is not served over the web, so there is no URL) | `id_form`, `format`, `fields`, `Search_<field>`, `match`, `search`, `include_files=1`, `download=1` |
 | `importRecords` | Bulk create from CSV, XLSX or a `rows` JSON array; headers map to field names or labels | `id_form`, `file` or `rows`, `mapping`, `dry_run=1` first, `skip_triggers=1`, `clear_first=1` (admin, deletes the form's records first) |
 | `createSubformRecordsBatch` | Several subform rows under one owning record in one call | `id_form` (the subform), `id_record`, `rows` |
-| `searchAndUpdateSubformRecords` | Exact-match update of subform rows | `id_form` (the subform), `Subform_<field>` filters, then values |
-| `searchAndDeleteRecords` | Deletes the main-form records that match exact filters; at least one filter is mandatory, subform children go too | `id_form`, `Search_<field>`, `match`, `limit` |
+| `searchAndUpdateSubformRecords` | Exact-match update of subform rows | `id_form` (the subform), `Search_<field>` filters on the subform's own fields and/or `parent_row_id` (the owning record), `match` (`all`, the default, or `any`), then `<field>=value`. With `parent_row_id` and no `Search_` filter it updates every row of that record. Answers `records_updated`, `updated_ids`, `updated_fields` |
+| `searchAndDeleteRecords` | Deletes the main-form records that match exact filters; at least one filter is mandatory, subform children go too. Check every `Search_` name: JET 6.1 skips one that is not a field and deletes on the rest; Gen7 from engine extension 1.175.0 refuses the call | `id_form`, `Search_<field>`, `match`, `limit` |
 | `getDocument` / `saveDocument` | The HTML held by a document-type field value (`document-...` ids read from the record) | `document_id`, `content` |
 | `deleteNotification` | Removes the caller's notifications | `id` or `ids` |
 | `registerPushToken` | Registers the device token push notifications are sent to | `fcm` |
 | `getPublicForm` / `submitPublicForm` | **No session.** Reads a form, and inserts a record as a guest, through a public access link's token (`/jet-api-v3-admin` → public access links) | `token`, `id_form`, then `<field>=value` |
-| `ssoLogin` | **No session.** Two-step headless SSO: `action=start` returns the provider's authorization URL, `action=callback` exchanges the code for a session | `provider_id`, `redirect_uri`, `code` |
+| `ssoLogin` | **No session.** Two-step SSO: `action=start` returns the provider's authorization URL, `action=callback` exchanges the code for a session. On Gen7 from engine extension 1.178.0 the two calls belong together: see [gen7-differences.md](gen7-differences.md), "Single sign-on" | `provider_id`, `redirect_uri`; on the callback also `code` and, on Gen7, `state` |
 
 Admin-only additions of the same build (users import and export, public access links, dashboard
 items, reports, form API keys, scheduled jobs, the email queue, site export and import) are in

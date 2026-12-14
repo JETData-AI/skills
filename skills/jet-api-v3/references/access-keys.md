@@ -75,18 +75,25 @@ SK=$(jet-key session)        # a session key for about 15 minutes, on standard o
 
 | Level | Opens |
 |---|---|
-| Read only | Reading: `getForms`, `getRecords`, `getRecord`, `searchRecords`, `getUserInfo`, the Gen7 reads such as `queryRecords` |
-| Records (not offered yet) | Also changing records |
+| Read only | Reading: `getForms`, `getRecords`, `getRecord`, `searchRecords`, `getUserInfo`, the Gen7 reads such as `queryRecords`. From engine extension 1.174.0 also a form's automations, their run history and the change log, as far as the key's person may read them in JET7 |
+| Records (only where a project admin has allowed it) | Also changing records |
 | Build (not offered yet) | Also changing forms, fields, views, reports and automations |
 
-**Only Read only exists today.** A key reads and changes nothing; Records and Build come later. Until
-then a change is made with the password sign-in (`/jet-setup`) or by a person in JET7. Another level will
-be another key; a key's level never changes.
+**Read only is the level a key gets.** A key at level Read only reads and changes nothing: a change is
+made with the password sign-in (`/jet-setup`) or by a person in JET7. `jet-key status` shows this key's
+level. A key's level never changes; another level is another key.
 
 Some things are **closed to every key at every level**: making, listing or cancelling access keys, how
 people sign in, adding users or changing who gets in, project administration, requests from the server
 to outside addresses, saving custom pages, and a person's own notices and preferences. A person does
 these in JET7.
+
+**A field protected from AI is never given to a key** (engine extension 1.173.0 or later), at any level. It is
+left out of every read, filter, sort, export and report, and a save does not take it, as for a field the
+person cannot see. The answer says so in its first member:
+`"protected_from_ai": {"left_out": ["Holder", "Id_number"], "message": "These fields are protected from AI, so an access key does not read their values or their choices."}`.
+`getFieldMappings` and `getFormFields` still list such a field, with its choices and default empty. Tell the
+person which fields you could not read; do not try another way to get them.
 
 ## Refusals, in the server's words
 
@@ -95,8 +102,8 @@ pass it on as it is.
 
 | `code` | The server says, for example | What to do |
 |---|---|---|
-| `access_key_level` | "This key is at level Read only. Changing records needs level Records." | Do not retry. Tell the person: no key can change anything today; they do it in JET7, or with the password sign-in |
-| `access_key_closed` | "An access key cannot make, list or cancel access keys or change their settings. A person does this in JET7." / "An access key cannot change how people sign in." | Never open to a key. Tell the person to do it in JET7 |
+| `access_key_level` | "This key is at level Read only. Changing records needs level Records." / "This key is at level Read only. Exporting records needs level Records." / "... Testing an automation needs level Build." | Do not retry. Tell the person: this key cannot do that; they do it in JET7, or with the password sign-in |
+| `access_key_closed` | "An access key cannot make, list or cancel access keys or change their settings. A person does this in JET7." / "An access key cannot change how people sign in." / "An access key cannot read the email server." / "An access key reads the automations of a form only when its person is a project admin, as in JET7. This key's person is not a project admin." | Never open to a key (the automations: not to this key's person). Tell the person to do it in JET7 |
 | `access_key_no_class` | "This method is not open to access keys." | As above |
 | `access_session_ended` | "This session key is older than 15 minutes. ..." | jet-key handles it. With a raw session key, run `jet-key session` again |
 | `access_key_rate` (HTTP 429, `Retry-After`) | "This key made more than 300 calls in a minute. Wait 12 seconds." | Wait the seconds named, then go on. jet-key waits by itself once when the wait is short; never retry in a tight loop |
@@ -129,7 +136,7 @@ server on 8 Dec 2026 (engine extension 1.167.0) where shown; ○ marks what was 
 | Method | Params | Answer |
 |---|---|---|
 | `createAccessKey` ○ | `name` (required, at most 60 characters: which tool on which computer), `kind` (`ai_tool` or `script`), `level` (`read`, the default), `days` (1 to 365, default 90) or `end_date` (`YYYY-MM-DD`, at most a year ahead), `addresses` (optional: at most 20 IPv4 or IPv6 addresses or ranges, separated by commas or spaces), then the person's password and a second check | `access_key` (the key, this once: `shown_once: true`) and `key`. **Never call it.** The answer holds the key, and a key is never the AI's to hold: the person makes it in JET7 and gives it to jet-key at a hidden prompt |
-| `listMyAccessKeys` | none | `keys` (the person's own: every active key, and those that ended in the last 90 days; at most 50, each with `places`), `on`, `max_keys` (5 active keys a person), `active`, `can_make`, `cannot_make` (`{code, message}` when they cannot make one now: `access_keys_off`, `access_keys_not_for_you`, `registered_device_needed`, `device_rule_excused`), `levels` (the levels a key may have in this project: `["read"]` today), `days_default` (90) |
+| `listMyAccessKeys` | none | `keys` (the person's own: every active key, and those that ended in the last 90 days; at most 50, each with `places`), `on`, `max_keys` (5 active keys a person), `active`, `can_make`, `cannot_make` (`{code, message}` when they cannot make one now: `access_keys_off`, `access_keys_not_for_you`, `registered_device_needed`, `device_rule_excused`), `levels` (the levels a key may have in this project, such as `["read"]`), `days_default` (90) |
 | `cancelMyAccessKey` ○ | `public_id` | `cancelled: true` and `key`; `cancelled: false`, "This key had already ended." for an ended one. Its session keys stop at their next call. `jet-key cancel` does the same with the key itself |
 | `allowAccessKeyPlace` ○ | `public_id`, `place` (a network from the key's `places`) | `allowed: true`: the person says a new place was theirs. `allowed: false` when it was already allowed |
 | `getMyAccessKeyActivity` | `public_id`; `days` (1 to 400, default 30) | What happened to one key of the person's own and what it read: `key` (with `places`), `days`, `from_day`, `to_day` (UTC days), `reads {total, by_day: [{day, calls}], by_form: [{id_form, form_name, form_state, calls, last_at}]}`, `events` (newest first, at most 100: `{at, event, code, method, id_form, ip, hits}`) and `more_events` |

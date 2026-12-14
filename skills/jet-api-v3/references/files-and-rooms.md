@@ -189,7 +189,13 @@ curl -X POST "{host}/api_v3/api.php" \
 
 ### `updateResourceFile`
 
-Update metadata only (description, file_name). Not the file content.
+Update metadata only (`description`, `file_name`). Not the file content.
+
+On a Gen7 server (engine extension 1.168.0 or later) `file_name` changes the name people see, `original_name`,
+and never the name on disk: `file_name` in the file list stays the server's own. The new name keeps the file's
+own extension (it is added when you leave it off) and is cleaned as an upload's name is; the answer adds
+`original_name`. An empty name is refused: `"A file name cannot be empty."` ○ Only the person who uploaded the
+file, or an admin, may change it.
 
 ### `deleteResourceFile` / `deleteResourceFiles`
 

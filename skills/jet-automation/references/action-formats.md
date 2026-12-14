@@ -41,21 +41,6 @@ action_schedule=now<!--DELIMITER--><hr>now
 >
 > 2. **Template variables `{FieldName}` read the current stored value on the triggering record.** A counter pattern like `Score={Score}+1` increments correctly without re-sending `Score` in the write: the engine reads the stored `Score`, adds 1, and stores the result.
 
-> **Gen7: a value may be a function call.** `Flag=preg_match('/^INV-[0-9]{4}$/','{OrderNo}')` stores
-> `1` or `0`, and `Rate=round({Total}/{Parts},2)` works out to `2.5` for 10 and 4.
->
-> - A pattern takes counts (`{4}`, `{2,3}`) and backslashes (`\d`). Write a semicolon inside a pattern
->   as `\x3B`, because `;` ends the assignment.
-> - Put text in quotes: `Note='Approved (manager)'`. A bare word in front of a bracket, as in
->   `Note=Approved(manager)`, is read as a function call.
-> - A value that cannot be worked out stops the step, and the step writes none of its values. Run
->   history names the value and the reason: `failed => Note=preg_replace('/a/','b','banana');Rate=7
->   (nothing was written: Note: the value could not be worked out: automations do not allow the
->   function preg_replace)`.
-> - Dry-run first: `testTrigger` answers `would_run` for the step ([test-trigger.md](test-trigger.md)).
-> - Store a calculated number in a `numeric` or `currency` field. Such a field takes a number and
->   nothing else, so a calculation that did not work out is refused there and run history says `failed`.
-
 ### `sendEmail`
 
 Send an email when the trigger fires. The `action` payload is four slots separated by `###`, in this order:

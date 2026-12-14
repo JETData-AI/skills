@@ -67,3 +67,7 @@ Auto-populated by the server on add/update. Treat these as outputs — values yo
 | `ipInsert` | `IP_Created` | IP at creation |
 | `ipUpdate` | `IP_Updated` | IP at last update |
 | `dropdownowneruser` | `owner` | Record owner (`"FirstName LastName"`, auto from session) |
+
+On a Gen7 server (engine extension 1.177.0 or later), `gps-insert` and `gps-update` take the device's position from the
+POST key `device-location` (`latitude,longitude`) on `createRecord`, `updateRecord` and `createSubformRecord`, never
+from a value sent under the field's name. See [gen7-differences.md](gen7-differences.md), "What behaves differently".

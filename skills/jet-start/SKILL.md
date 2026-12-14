@@ -1,11 +1,11 @@
 ---
 name: jet-start
-description: 'Entry point and decision tree for JETData.AI skills. Use when user first asks anything JET-related and you need to pick which API path (V2, V3, Admin) and which specialized skill to load. Provides decision tree, skill index, common workflow chains, and cross-cutting conventions in one page. Load this first if unsure which skill applies. [v2.7.2 · JET 6.1 + Gen7]'
+description: 'Entry point and decision tree for JETData.AI skills. Use when user first asks anything JET-related and you need to pick which API path (V2, V3, Admin) and which specialized skill to load. Provides decision tree, skill index, common workflow chains, and cross-cutting conventions in one page. Load this first if unsure which skill applies. [v2.7.1 · JET 6.1 + Gen7]'
 metadata:
-  version: "2.7.2"
+  version: "2.7.1"
   package: "jet-skills-standard"
-  package_version: "3.3.2"
-  released: "2026-12-08"
+  package_version: "3.4.0"
+  released: "2026-12-11"
   jet_api: "v2 + v3"
   jet_verified: "6.1 + Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Start — which API and which skill?
 
-> **Skill version 2.7.2** · package `jet-skills-standard` 3.3.2 · released 2026-12-08. Verified against **JET 6.1** (API v3) and **Gen7** (engine extension 1.98.0), both checked 2026-11-23. Detect the engine before relying on version-specific behaviour: see Version check below.
+> **Skill version 2.7.1** · package `jet-skills-standard` 3.4.0 · released 2026-12-11. Verified against **JET 6.1** (API v3, checked 2026-11-23) and **Gen7** (engine extension 1.98.0, checked 2026-11-23; the passkey rule at 1.178.0, 2026-12-11). Detect the engine before relying on version-specific behaviour: see Version check below.
 
 This skill is the navigation hub. Use it to pick the right API path and the right specialized skill for the task at hand.
 
@@ -21,8 +21,8 @@ This skill is the navigation hub. Use it to pick the right API path and the righ
 
 Every skill states its own version and the JET version it was verified on, in its frontmatter
 (`version`, `metadata.jet_verified`) and on the line under its title. Behaviour these skills call
-"verified" was observed on **JET 6.1** (API v3) and on **Gen7** (engine extension
-1.98.0), both checked 2026-11-23. Run this check once per deployment, before relying on a
+"verified" was observed on **JET 6.1** (API v3, 2026-11-23) and on **Gen7** (engine extension
+1.98.0 to 1.178.0, as the table below says). Run this check once per deployment, before relying on a
 version-specific detail, and record the answer so it is not re-probed every session.
 
 ### Step 1 — the version, if the server will give you one. A `7` decides; a `6` does not.
@@ -72,7 +72,7 @@ session there instead.
 `jet-setup` stores the result as `JET_VERSION` in `.env`; read it from there when it is set.
 
 **What the two engines differ on.** Another tell, once you have a session: `getActionTypes` listing
-`askAI` means Gen7. Go by `ext_version` and `ext_methods`; these skills cover `1.98.0`. The extension gains methods between builds — it moved 1.51.0 to 1.53.1 in one afternoon — so read `ext_methods` rather than trusting a skill's list. It matters most for
+`askAI` means Gen7. Go by `ext_version` and `ext_methods`; these skills cover `1.178.0`. The extension gains methods between builds — it moved 1.51.0 to 1.53.1 in one afternoon — so read `ext_methods` rather than trusting a skill's list. It matters most for
 automations, where the two engines differ in what runs, what a save refuses and what run history says:
 [`/jet-automation`](../jet-automation/SKILL.md) → "Two engines" has the check and "Engine differences" the table.
 It matters for the API skills too. [`/jet-api-v3`](../jet-api-v3/SKILL.md), [`/jet-api-v3-admin`](../jet-api-v3-admin/SKILL.md) and
@@ -99,19 +99,16 @@ and apply everywhere.
 
 | Skill | Version | Package | JET verified |
 |---|---|---|---|
-| jet-start | 2.7.2 | jet-skills-standard 3.3.2 | 6.1 + Gen7 |
-| jet-setup | 1.11.0 | jet-skills-standard 3.3.2 | 6.1 + Gen7 |
-| jet-faq | 1.9.0 | jet-skills-standard 3.3.2 | any |
-| jet-discovery | 1.9.0 | jet-skills-standard 3.3.2 | any |
-| jet-api-v3 | 2.7.1 | jet-skills-standard 3.3.2 | 6.1 + Gen7 |
-| jet-api-v2 | 2.6.0 | jet-skills-standard 3.3.2 | 6.1 + Gen7 |
-| jet-custom-ui | 2.5.0 | jet-skills-standard 3.3.2 | 6.1 + Gen7 |
-| jet-brand | 1.10.0 | jet-skills-standard 3.3.2 | any |
-| jet-ui-quality | 1.9.0 | jet-skills-standard 3.3.2 | any |
-| jet-ui-review | 1.9.0 | jet-skills-standard 3.3.2 | any |
-| jet-api-v3-admin | 2.6.2 | jet-skills-admin 3.3.2 | 6.1 + Gen7 |
-| jet-automation | 2.3.2 | jet-skills-admin 3.3.2 | 6.1 + Gen7 |
-| jet-new-app | 1.11.1 | jet-skills-admin 3.3.2 | 6.1 + Gen7 |
+| jet-start | 2.7.1 | jet-skills-standard 3.4.0 | 6.1 and Gen7 (ext 1.178.0) |
+| jet-setup | 1.12.0 | jet-skills-standard 3.4.0 | 6.1 and Gen7 (ext 1.178.0) |
+| jet-api-v3 | 2.8.0 | jet-skills-standard 3.4.0 | 6.1 and Gen7 (ext 1.178.0) |
+| jet-api-v2 | 2.7.0 | jet-skills-standard 3.4.0 | 6.1 and Gen7 (ext 1.178.0) |
+| jet-custom-ui | 2.5.0 | jet-skills-standard 3.4.0 | 6.1 and Gen7 (ext 1.48.0; theme 1.56.0) |
+| jet-faq, jet-discovery, jet-ui-quality, jet-ui-review | 1.9.0 | jet-skills-standard 3.4.0 | any |
+| jet-brand | 1.10.0 | jet-skills-standard 3.4.0 | any |
+| jet-api-v3-admin | 2.7.0 | jet-skills-admin 3.4.0 | 6.1 and Gen7 (ext 1.178.0) |
+| jet-automation | 2.4.0 | jet-skills-admin 3.4.0 | 6.1 and Gen7 (ext 1.178.0) |
+| jet-new-app | 1.11.0 | jet-skills-admin 3.4.0 | 6.1 and Gen7 (ext 1.98.0) |
 
 A package's `VERSION` file (copied next to the skills as `.jet-skills-<package>.version` by the installer)
 names the installed package and version. When a skill links to one that is not installed, the admin
@@ -234,6 +231,8 @@ System columns like `id_row` cannot be used with prefixes. To find by ID, use `g
 - On `Invalid session` error → re-auth and retry once
 - `.env` says `JET_AUTH=jet-key` (Gen7, access keys switched on): no password exists; every call goes
   through `jet-key call`, never `authenticate`. [access-keys.md](../jet-api-v3/references/access-keys.md)
+- `authenticate` answers `passkey_required: true` (Gen7): that session opens nothing for a script. Use an
+  access key or a non-admin account (`/jet-setup`).
 
 ## Known JET limits
 

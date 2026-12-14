@@ -34,7 +34,6 @@ Example (cross-form lookup via `[[ ... GET field.last ]]`):
 ```
 formID=100;ProductName='{ProductName}' SET StockQty=([[formID=100;ProductName='{ProductName}' GET StockQty.last]]+{Quantity})
 ```
-**Gen7: a session-API save does not work out a lookup.** A step that holds one writes nothing there, and run history says why (`failed => ... (nothing was written: the step holds a lookup ([[formID=... GET ...]]), and lookups are worked out only on saves through API V2)`). In a session-API flow, read the value in your page or script and send it with the write.
 
 ### updateRecordAll: "Auto Update existing record (All fields)"
 The JET UI automation editor writes this step as a match clause without `SET`:
@@ -113,18 +112,6 @@ The dry run reports the choice as `mail_server` (`0` = the site's own email sett
 user@example.com###Message text (may include {FieldName})
 ```
 Example: `user@example.com###New order received: {OrderNo}`  (separator is `###`).
-
-**Gen7: a title, a description and a button.** The action may also be a JSON object:
-```
-{"to": "user@example.com", "title": "Order {OrderNo} needs review", "description": "{Customer}, {Total}.", "button": {"open": "record", "label": "Open order"}}
-```
-`button` is optional. `open` is `record` (the record the automation ran on) or `app` with `id_form` set
-to a custom form. `label` holds at most 20 characters. A step that breaks one of these rules is refused
-when the automation is saved, and the message names the key (`Step 1 (sendNotification): the key
-button.label is 21 characters long; a button text holds at most 20 characters.`).
-`getNotifications` then returns `title`, `description` and `button` for each item, the button as
-`{label, open, id_form, id_record, can_open, reason}`, with `can_open` for the person reading it.
-The `###` text arrives as the `description`, with an empty `title`.
 
 ### showPopup: show a popup message in the app
 ```
