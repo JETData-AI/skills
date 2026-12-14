@@ -1,0 +1,246 @@
+/* ============================================================================
+   JETData.AI — Design Tokens
+   Colors & Type
+   Pattern: :root CSS custom properties (matches JET Website codebase)
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@400;500;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap');
+
+:root {
+  /* ─── BRAND COLOR ──────────────────────────────────────────────────── */
+  --color-primary:          #0FB0BC;   /* Teal — primary CTAs, accents, links */
+  --color-primary-dark:     #0D949E;   /* Teal Dark — hover/pressed */
+  --color-primary-light:    #E6F8FA;   /* Teal wash — soft backgrounds */
+  --color-primary-bright:   #5DE5ED;   /* Bright cyan — used on dark bg (gradient text, badges) */
+
+  --color-secondary:        #194E95;   /* Navy — secondary CTAs, trust signals */
+  --color-secondary-dark:   #122D5F;   /* Navy hover */
+  --color-secondary-light:  #EBF0F7;
+
+  /* ─── NEUTRALS ─────────────────────────────────────────────────────── */
+  --color-bg:               #FFFFFF;   /* page background */
+  --color-surface:          #F7F8FA;   /* off-white surface for cards, sections */
+  --color-border:           #E2E5EB;   /* subtle hairline border */
+  --color-text:             #1A1D26;   /* charcoal — primary text */
+  --color-text-muted:       #4A4F5C;   /* secondary text */
+  --color-white:            #FFFFFF;
+
+  /* ─── SEMANTIC ─────────────────────────────────────────────────────── */
+  --color-success:          #27AE60;
+  --color-warning:          #F39C12;
+  --color-danger:           #E74C3C;
+
+  /* RGB triplets for partial-alpha use (focus rings, hover tints).
+     Keep in step with the hex tokens above; a rebrand changes these too. */
+  --color-primary-rgb:      15, 176, 188;
+  --color-danger-rgb:       231, 76, 60;
+  --color-accent-orange:    #E67E22;   /* Workflow pillar accent */
+  --color-accent-green:     #27AE60;   /* API pillar accent */
+
+  /* ─── DARK HERO GRADIENT STOPS ─────────────────────────────────────── */
+  /* Used as: linear-gradient(155deg, var(--hero-1) 0%, var(--hero-2) 30%, var(--hero-3) 60%, var(--hero-4) 100%) */
+  --hero-1: #0C1B3A;   /* deep navy */
+  --hero-2: #122A56;
+  --hero-3: #194E95;   /* brand navy */
+  --hero-4: #0D7A83;   /* teal-navy blend */
+  --hero-footer: #0C1B3A;
+
+  /* ─── FONT FAMILIES ────────────────────────────────────────────────── */
+  --font-heading: 'Space Grotesk', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-body:    'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-article: 'Merriweather', Georgia, 'Times New Roman', serif;  /* Blog article body */
+  --font-mono:    ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ─── FONT SIZES (base 17px on html, not 16) ───────────────────────── */
+  --fs-xs:   0.72rem;   /* ~12px — eyebrow labels, micro-caps */
+  --fs-sm:   0.82rem;   /* ~14px — metadata, nav-small */
+  --fs-base: 0.9rem;    /* ~15px — UI body, buttons */
+  --fs-md:   1rem;      /* ~17px — paragraph body */
+  --fs-lg:   1.05rem;   /* ~18px — lead / subtitle */
+  --fs-xl:   1.25rem;   /* ~21px — card title */
+  --fs-2xl:  1.6rem;    /* ~27px — section title (mobile) */
+  --fs-3xl:  2.4rem;    /* ~41px — section title (desktop) */
+  --fs-hero: 3.4rem;    /* ~58px — h1 hero */
+
+  /* ─── FONT WEIGHTS ─────────────────────────────────────────────────── */
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  /* ─── LINE HEIGHTS ─────────────────────────────────────────────────── */
+  --lh-tight: 1.15;   /* hero h1 */
+  --lh-snug:  1.25;   /* card titles */
+  --lh-base:  1.6;    /* UI body */
+  --lh-relaxed: 1.7;  /* paragraph body */
+
+  /* ─── LETTER SPACING ───────────────────────────────────────────────── */
+  --tracking-tight:  -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.5px;     /* badges */
+  --tracking-wider:  1px;       /* small caps, h4 footer headings */
+  --tracking-eyebrow: 1.5px;    /* .section-label */
+
+  /* ─── RADIUS ───────────────────────────────────────────────────────── */
+  --radius-sm:  6px;    /* buttons, nav-cta */
+  --radius:     8px;    /* default — inputs, menus */
+  --radius-md:  12px;   /* float-cards, badges */
+  --radius-lg:  16px;   /* pillar/solution cards */
+  --radius-xl:  24px;   /* large feature cards */
+  --radius-pill: 999px;
+
+  /* ─── SHADOWS (soft, subtle — enterprise B2B) ──────────────────────── */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+  --shadow-card-hover: 0 6px 20px rgba(0,0,0,0.08);
+  --shadow-glow-teal: 0 0 20px rgba(15, 176, 188, 0.25);
+  --shadow-glow-teal-strong: 0 10px 32px rgba(15,176,188,0.45);
+
+  /* ─── SPACING SCALE ────────────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;     /* section padding top/bottom */
+  --space-28: 112px;
+
+  /* ─── TIMINGS & EASING ─────────────────────────────────────────────── */
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);            /* fade-up reveals */
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);        /* button press bounce */
+  --dur-fast: 0.15s;
+  --dur-base: 0.3s;
+  --dur-slow: 0.7s;
+
+  /* ─── LAYOUT ───────────────────────────────────────────────────────── */
+  --container-max: 1200px;
+  --nav-height: 72px;
+}
+
+/* ============================================================================
+   SEMANTIC TYPE STYLES
+   ============================================================================ */
+
+html { font-size: 17px; }   /* JET uses 17px base, not 16 — sets the rem scale */
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: var(--lh-base);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv01";
+}
+
+/* Hero — the big one */
+.t-hero, h1.hero {
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 5vw, var(--fs-hero));
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Hero tagline — the smaller teal line under h1 on Mainpage */
+.t-hero-tagline {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  letter-spacing: var(--tracking-wider);
+}
+
+/* Section title — h2 */
+.t-section-title, h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(var(--fs-2xl), 3vw, var(--fs-3xl));
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+
+/* Section label — small caps eyebrow */
+.t-section-label {
+  font-size: 0.75rem;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+/* Card / block title — h3 */
+.t-card-title, h3 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-snug);
+  color: var(--color-text);
+}
+
+/* Footer column / small heading — h4 */
+.t-h4, h4 {
+  font-family: var(--font-heading);
+  font-weight: var(--fw-bold);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+/* Subtitle / lead paragraph under section title */
+.t-subtitle {
+  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+  line-height: var(--lh-relaxed);
+  max-width: 560px;
+}
+
+/* Body paragraph */
+.t-body, p {
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--color-text);
+}
+
+/* Muted body — card descriptions, solution copy */
+.t-body-muted {
+  font-size: var(--fs-base);
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+/* Badge — pill with dot (hero chip) */
+.t-badge {
+  font-size: 0.78rem;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+}
+
+/* Article body (blog long-form) — Merriweather */
+.t-article {
+  font-family: var(--font-article);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-text);
+}
+
+/* Button text */
+.t-button {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+}
+
+/* Big number (solution steps 01 02 03) — oversized, low-opacity teal */
+.t-big-num {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: rgba(15,176,188,0.2);
+}

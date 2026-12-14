@@ -1,0 +1,2007 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JET custom controls</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
+<style>
+  /* ─── BASELINE: required in every JET build ─── */
+  html {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: var(--radius-pill); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  /* Any rule that sets `display` outranks the browser's [hidden] rule, so a
+     hidden element silently reappears. Restate it once, with intent. */
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    padding: var(--space-8) var(--space-6);
+    background: var(--color-bg);
+    font-family: var(--font-body);
+    color: var(--color-text);
+    font-size: var(--fs-base);
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; }
+
+  h1 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-tight);
+    margin: 0 0 var(--space-2);
+  }
+
+  .lede { color: var(--color-text-muted); margin: 0 0 var(--space-10); max-width: 60ch; }
+
+  section { margin-bottom: var(--space-12); }
+
+  h2 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+    margin: 0 0 var(--space-1);
+  }
+
+  .note {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    margin: 0 0 var(--space-4);
+  }
+
+  .field { max-width: 380px; }
+
+  .label {
+    display: block;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-1);
+  }
+
+  .help {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    margin-top: var(--space-1);
+  }
+
+  .icon {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Shared control shell. 44px min hit area (Fitts). */
+  .control {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out-soft),
+                box-shadow var(--dur-fast) var(--ease-out-soft);
+  }
+  .control:hover:not(:disabled) { border-color: var(--color-text-muted); }
+  /* One focus indicator for every control in this file. Six of these used to
+     signal focus by recolouring a 1px border and nothing else, which carries
+     the state in hue alone and disappears against the unfocused border for
+     anyone who cannot separate the two. The ring is additive: the border
+     recolour stays, and this makes it visible. */
+  .cal-nav:focus-visible,
+  .cal-day:focus-visible,
+  .file-remove:focus-visible,
+  .step-btn:focus-visible,
+  .timecell:focus-visible,
+  .choice input:focus-visible {
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .3);
+  }
+  .file-remove:focus-visible {
+    box-shadow: 0 0 0 3px rgba(var(--color-danger-rgb, 231,76,60), .3);
+  }
+
+  /* This file is standalone and does not import the token block, so anything
+     using var(--tap) silently got nothing. Declared here with the same value,
+     and every rule below carries a fallback the way the rest of the file does. */
+  :root { --tap: 44px; }
+
+  /* A small square button. The library had no such class, so a control that
+     needed one had no size at all. */
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--tap, 44px); height: var(--tap, 44px); flex: none;
+    border: 0; background: transparent; border-radius: var(--radius-md, 12px);
+    color: var(--color-text-muted, #4A4F5C); cursor: pointer;
+    transition: background var(--dur-fast, .15s), color var(--dur-fast, .15s);
+  }
+  .icon-btn:hover { background: var(--color-surface, #F7F8FA); color: var(--color-text, #1A1D26); }
+  .icon-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .3);
+  }
+
+  .with-trigger { position: relative; }
+  .with-trigger .control { padding-right: 48px; }
+  .with-trigger .trigger { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+
+  .room { list-style: none; margin: 0 0 var(--space-2); padding: 0;
+          border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .room-item { display: flex; align-items: center; gap: var(--space-2, 8px);
+               padding: 0 var(--space-2, 8px) 0 var(--space-3, 12px); min-height: var(--tap, 44px);
+               border-bottom: 1px solid var(--color-border); }
+  .room-item:last-child { border-bottom: 0; }
+  .room-item .icon { color: var(--color-text-muted); flex: none; }
+  .room-name { flex: 1 1 auto; min-width: 0; overflow: hidden;
+               text-overflow: ellipsis; white-space: nowrap; }
+  .room-meta { color: var(--color-text-muted); font-size: var(--fs-xs);
+               font-variant-numeric: tabular-nums; flex: none; }
+  .room-empty { color: var(--color-text-muted); font-size: var(--fs-sm);
+                border: 1px dashed var(--color-border); border-radius: var(--radius-md);
+                padding: var(--space-4); margin: 0 0 var(--space-2); }
+
+  .control:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .2);
+  }
+  .control[aria-expanded="true"] {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .2);
+  }
+  .control:disabled { opacity: .5; cursor: not-allowed; }
+  .control.is-error { border-color: var(--color-danger); }
+  .control .val { flex: 1; }
+  .control .val.is-placeholder { color: var(--color-text-muted); }
+  .control .chev { color: var(--color-text-muted); font-size: 20px; transition: transform var(--dur-fast) var(--ease-out-soft); }
+  .control[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  /* ─── 1. LISTBOX ─── */
+  .combo { position: relative; }
+
+  .listbox {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out-soft),
+                transform var(--dur-fast) var(--ease-out-soft);
+  }
+  .listbox.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .option {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .option:hover, .option.is-active { background: rgba(var(--color-primary-rgb, 15,176,188), .08); }
+  .option[aria-selected="true"] { color: var(--color-primary); font-weight: var(--fw-semibold); }
+  .option .tick { margin-left: auto; font-size: 18px; opacity: 0; }
+  .option[aria-selected="true"] .tick { opacity: 1; }
+
+  /* ─── 2. DATE PICKER ─── */
+  .cal {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 300px;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out-soft),
+                transform var(--dur-fast) var(--ease-out-soft);
+  }
+  .cal.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+  }
+  .cal-title { font-weight: var(--fw-semibold); font-size: var(--fs-sm); }
+  .cal-nav {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .cal-nav:hover { background: rgba(var(--color-primary-rgb, 15,176,188), .08); color: var(--color-text); }
+  .cal-nav:focus-visible { outline: none; border-color: var(--color-primary); }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+
+  .cal-dow {
+    text-align: center;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--color-text-muted);
+    padding-bottom: var(--space-1);
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    min-height: 36px;
+    display: grid; place-items: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .cal-day:hover:not(:disabled) { background: rgba(var(--color-primary-rgb, 15,176,188), .08); }
+  .cal-day:focus-visible { outline: none; border-color: var(--color-primary); }
+  .cal-day.is-muted { color: var(--color-text-muted); opacity: .45; }
+  .cal-day.is-today { font-weight: var(--fw-bold); color: var(--color-primary); }
+  .cal-day[aria-selected="true"] {
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: var(--fw-semibold);
+  }
+  .cal-day:disabled { opacity: .25; cursor: not-allowed; }
+
+  /* ─── 3. FILE UPLOAD ─── */
+  .drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1.5px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out-soft),
+                background var(--dur-fast) var(--ease-out-soft);
+  }
+  .drop:hover, .drop.is-over {
+    border-color: var(--color-primary);
+    background: rgba(var(--color-primary-rgb, 15,176,188), .05);
+  }
+  .drop:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .2);
+  }
+  .drop .icon { font-size: 32px; color: var(--color-text-muted); }
+  .drop-main { font-weight: var(--fw-semibold); }
+  .drop-sub { font-size: var(--fs-sm); color: var(--color-text-muted); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  .file-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+  .file-row {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .file-row .icon { color: var(--color-primary); font-size: 20px; }
+  .file-meta { flex: 1; min-width: 0; }
+  .file-name {
+    font-size: var(--fs-sm); font-weight: var(--fw-medium);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .file-size { font-size: var(--fs-xs); color: var(--color-text-muted); }
+  .bar { height: 3px; margin-top: 6px; background: var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--color-primary); border-radius: inherit; transition: width .2s linear; }
+  .file-remove {
+    width: 44px; height: 44px; flex: none;
+    display: grid; place-items: center;
+    background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
+    color: var(--color-text-muted); cursor: pointer;
+  }
+  .file-remove:hover { background: rgba(var(--color-danger-rgb, 231,76,60), .08); color: var(--color-danger); }
+  .file-remove:focus-visible { outline: none; border-color: var(--color-danger); }
+
+  .empty {
+    padding: var(--space-4);
+    text-align: center;
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* ─── 4. CHECKBOX + RADIO ─── */
+  .choices { display: grid; gap: var(--space-1); }
+
+  .choice {
+    display: flex; align-items: center; gap: var(--space-3);
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .choice:hover { background: rgba(var(--color-primary-rgb, 15,176,188), .06); }
+  .choice input { appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer; }
+
+  .choice input[type="checkbox"],
+  .choice input[type="radio"] {
+    width: 20px; height: 20px;
+    display: grid; place-items: center;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    transition: background var(--dur-fast) var(--ease-out-soft),
+                border-color var(--dur-fast) var(--ease-out-soft);
+  }
+  .choice input[type="checkbox"] { border-radius: var(--radius-sm); }
+  .choice input[type="radio"]    { border-radius: 50%; }
+
+  .choice input:hover:not(:disabled) { border-color: var(--color-text-muted); }
+  .choice input:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .2);
+  }
+  .choice input:checked { background: var(--color-primary); border-color: var(--color-primary); }
+
+  .choice input[type="checkbox"]::after {
+    content: '';
+    width: 10px; height: 6px;
+    border-left: 2px solid var(--color-white);
+    border-bottom: 2px solid var(--color-white);
+    transform: rotate(-45deg) scale(0);
+    transition: transform var(--dur-fast) var(--ease-spring);
+    margin-top: -2px;
+  }
+  .choice input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+
+  .choice input[type="radio"]::after {
+    content: '';
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--color-white);
+    transform: scale(0);
+    transition: transform var(--dur-fast) var(--ease-spring);
+  }
+  .choice input[type="radio"]:checked::after { transform: scale(1); }
+
+  .choice input:disabled { opacity: .45; cursor: not-allowed; }
+  .choice:has(input:disabled) { cursor: not-allowed; color: var(--color-text-muted); }
+  .choice:has(input:disabled):hover { background: none; }
+
+  /* ─── 5. TEXT, EMAIL, URL, BARCODE ─── */
+  input.control, textarea.control { cursor: text; width: 100%; font: inherit; }
+  input.control::placeholder, textarea.control::placeholder { color: var(--color-text-muted); }
+  .control.is-error { border-color: var(--color-danger); }
+  .err {
+    display: flex; align-items: center; gap: 4px;
+    margin-top: var(--space-1);
+    font-size: var(--fs-sm); color: var(--color-danger);
+  }
+  .err .icon { font-size: 16px; }
+
+  /* ─── 6. TEXTAREA ─── */
+  textarea.control {
+    resize: none;               /* native handle breaks the layout */
+    overflow: hidden;
+    padding: var(--space-2) var(--space-3);
+    line-height: var(--lh-base);
+    min-height: 88px;
+  }
+
+  /* ─── 7. STEPPER (numeric, currency) ─── */
+  .stepper { display: flex; align-items: stretch; gap: 0; }
+  .stepper .control { border-radius: 0; text-align: right; }
+  .stepper .prefix {
+    display: grid; place-items: center;
+    padding: 0 var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-right: none;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+  }
+  .step-btn {
+    width: 44px; flex: none;
+    display: grid; place-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .step-btn:first-of-type { border-radius: var(--radius-md) 0 0 var(--radius-md); border-right: none; }
+  .step-btn:last-of-type  { border-radius: 0 var(--radius-md) var(--radius-md) 0; border-left: none; }
+  .step-btn:hover:not(:disabled) { background: rgba(var(--color-primary-rgb, 15,176,188), .08); color: var(--color-primary); }
+  .step-btn:focus-visible { outline: none; border-color: var(--color-primary); z-index: 1; }
+  .step-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .stepper.has-prefix .control { border-left: none; }
+
+  /* Money is NOT a stepper. A stepper needs one natural increment, and money has
+     none: 250.000 and 18.000.000 are both ordinary amounts sharing no step. */
+  .money { display: flex; align-items: stretch; }
+  .money .prefix {
+    display: grid; place-items: center;
+    padding: 0 var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-right: none;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+  }
+  .money .control {
+    border-left: none;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The digit-count slip is the real error on an amount field, and it is invisible
+     when scanning. Echo the magnitude in words, the way a banking app does. */
+  .money-echo {
+    margin: var(--space-1) 0 0; min-height: 1.25em;
+    font-size: var(--fs-sm); color: var(--color-text-muted); text-align: right;
+  }
+  .money-echo:empty::before { content: 'B'; }
+
+  /* ─── 8. TIME ─── */
+  .timepop {
+    position: absolute; z-index: 40;
+    top: calc(100% + 4px); left: 0;
+    display: flex; gap: var(--space-1);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    opacity: 0; transform: translateY(-4px); pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-out-soft),
+                transform var(--dur-fast) var(--ease-out-soft);
+  }
+  .timepop.is-open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .timecol {
+    width: 62px; max-height: 190px; overflow-y: auto;
+    display: grid; gap: 2px; align-content: start;
+  }
+  .timecol-head {
+    position: sticky; top: 0;
+    background: var(--color-surface);
+    text-align: center;
+    font-size: var(--fs-xs); font-weight: var(--fw-semibold);
+    color: var(--color-text-muted);
+    padding-bottom: 2px;
+  }
+  .timecell {
+    min-height: 34px;
+    display: grid; place-items: center;
+    background: none; border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: var(--fs-sm);
+    color: var(--color-text); cursor: pointer;
+  }
+  .timecell:hover { background: rgba(var(--color-primary-rgb, 15,176,188), .08); }
+  .timecell:focus-visible { outline: none; border-color: var(--color-primary); }
+  .timecell[aria-selected="true"] {
+    background: var(--color-primary); color: var(--color-white);
+    font-weight: var(--fw-semibold);
+  }
+
+  /* ─── 9. COMBOBOX (dropdown, creatable) ─── */
+  .create-row { color: var(--color-primary); font-weight: var(--fw-semibold); }
+  .no-hit { padding: var(--space-3); text-align: center; color: var(--color-text-muted); font-size: var(--fs-sm); }
+
+  /* ─── 10. GPS ─── */
+  .gps-row { display: flex; gap: var(--space-2); }
+  .gps-row .control { font-family: var(--font-mono); font-size: var(--fs-sm); }
+  .btn {
+    min-height: 44px; flex: none;
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: 0 var(--space-4);
+    background: var(--color-primary); color: var(--color-white);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    font-family: var(--font-body); font-size: var(--fs-base); font-weight: var(--fw-semibold);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out-soft);
+  }
+  .btn:hover:not(:disabled) { background: var(--color-primary-dark); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 15,176,188), .3); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost {
+    background: var(--color-surface); color: var(--color-text);
+    border-color: var(--color-border);
+  }
+  .btn.ghost:hover:not(:disabled) { background: rgba(var(--color-primary-rgb, 15,176,188), .06); border-color: var(--color-primary); }
+
+  /* ─── 11. CANVAS (signature, free drawing) ─── */
+  .pad {
+    position: relative;
+    background: var(--color-surface);
+    border: 1.5px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .pad canvas { display: block; width: 100%; height: 170px; touch-action: none; cursor: crosshair; }
+  .pad-hint {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    color: var(--color-text-muted); font-size: var(--fs-sm);
+    pointer-events: none;
+  }
+  .pad.is-drawn { border-style: solid; }
+  .pad.is-drawn .pad-hint { display: none; }
+  .pad-tools { display: flex; gap: var(--space-2); margin-top: var(--space-2); align-items: center; }
+
+  /* ─── 12. CAMERA ─── */
+  .shot {
+    position: relative;
+    aspect-ratio: 4/3;
+    display: grid; place-items: center;
+    background: var(--color-surface);
+    border: 1.5px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot .icon { font-size: 36px; color: var(--color-text-muted); }
+  .shot-tools { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+
+  /* ─── 13. VIDEO URL ─── */
+  .vthumb {
+    margin-top: var(--space-2);
+    aspect-ratio: 16/9;
+    display: grid; place-items: center;
+    background: var(--color-text);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    position: relative;
+  }
+  .vthumb img { width: 100%; height: 100%; object-fit: cover; }
+  .vthumb .play {
+    position: absolute;
+    width: 54px; height: 54px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(0,0,0,.55); color: var(--color-white, #fff);
+    backdrop-filter: blur(2px);
+  }
+  .vthumb .play .icon { font-size: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Custom controls</h1>
+  <p class="lede">
+    Paste-ready replacements for the native controls that jet-ui-quality bans. Every
+    control uses JET tokens, carries all eight states, and is fully keyboard
+    operable. Labels are sentence case.
+  </p>
+
+  <!-- ═══ 1. LISTBOX ═══ -->
+  <section>
+    <h2>Select</h2>
+    <p class="note">
+      Replaces <code>&lt;select&gt;</code>. Keyboard: arrow keys, Home, End,
+      type-ahead, Enter, Esc.
+    </p>
+    <div class="field">
+      <span class="label" id="site-label">Site</span>
+      <div class="combo" data-combo>
+        <button type="button" class="control" role="combobox"
+                aria-haspopup="listbox" aria-expanded="false"
+                aria-labelledby="site-label" aria-controls="site-listbox">
+          <span class="val is-placeholder" data-val>Choose a site</span>
+          <span class="icon chev" aria-hidden="true">expand_more</span>
+        </button>
+        <ul class="listbox" id="site-listbox" role="listbox" aria-labelledby="site-label" hidden></ul>
+      </div>
+      <p class="help">Type to jump to a site.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 2. DATE PICKER ═══ -->
+  <section>
+    <h2>Date</h2>
+    <p class="note">
+      Replaces <code>&lt;input type="date"&gt;</code>. Arrow keys move by day,
+      Page Up and Page Down move by month, Esc closes.
+    </p>
+    <div class="field">
+      <span class="label" id="date-label">Inspection date</span>
+      <div class="combo" data-datepicker>
+        <button type="button" class="control" aria-haspopup="dialog"
+                aria-expanded="false" aria-labelledby="date-label">
+          <span class="icon" aria-hidden="true">calendar_month</span>
+          <span class="val is-placeholder" data-val>Choose a date</span>
+        </button>
+        <div class="cal" role="dialog" aria-label="Choose a date" hidden>
+          <div class="cal-head">
+            <button type="button" class="cal-nav" data-prev aria-label="Previous month">
+              <span class="icon" aria-hidden="true">chevron_left</span>
+            </button>
+            <span class="cal-title" data-title aria-live="polite"></span>
+            <button type="button" class="cal-nav" data-next aria-label="Next month">
+              <span class="icon" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+          <div class="cal-grid" data-grid></div>
+        </div>
+      </div>
+      <p class="help">Past dates are unavailable.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 3. FILE UPLOAD ═══ -->
+  <section>
+    <h2>File upload</h2>
+    <p class="note">
+      Replaces a bare <code>&lt;input type="file"&gt;</code>. Drag and drop or
+      click. Shows name, size, progress, and remove.
+    </p>
+    <div class="field">
+      <span class="label" id="file-label">Attachments</span>
+      <div data-upload>
+        <button type="button" class="drop" data-drop aria-labelledby="file-label"
+                aria-describedby="file-help">
+          <span class="icon" aria-hidden="true">upload_file</span>
+          <span class="drop-main">Drop files here or click to browse</span>
+          <span class="drop-sub">Max 5 MB each. PDF, JPG, or PNG.</span>
+        </button>
+        <input type="file" class="sr-only" data-input multiple
+               accept=".pdf,.jpg,.jpeg,.png" tabindex="-1" aria-hidden="true">
+        <ul class="file-list" data-list></ul>
+        <p class="empty" data-empty>No files attached yet.</p>
+      </div>
+      <p class="help" id="file-help">Files upload as soon as they are added.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 4. CHECKBOX + RADIO ═══ -->
+  <section>
+    <h2>Checkbox and radio</h2>
+    <p class="note">
+      Real inputs with <code>appearance: none</code> and a drawn mark, so
+      keyboard, form submission, and screen readers all behave natively.
+    </p>
+
+    <div class="field" style="max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-6)">
+      <div>
+        <span class="label">Notify me about</span>
+        <div class="choices">
+          <label class="choice"><input type="checkbox" checked> Status changes</label>
+          <label class="choice"><input type="checkbox"> New comments</label>
+          <label class="choice"><input type="checkbox"> Weekly summary</label>
+          <label class="choice"><input type="checkbox" disabled> Billing alerts</label>
+        </div>
+      </div>
+
+      <div>
+        <span class="label">Priority</span>
+        <div class="choices" role="radiogroup" aria-label="Priority">
+          <label class="choice"><input type="radio" name="prio" checked> Low</label>
+          <label class="choice"><input type="radio" name="prio"> Normal</label>
+          <label class="choice"><input type="radio" name="prio"> High</label>
+          <label class="choice"><input type="radio" name="prio" disabled> Critical</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 5. TEXT, EMAIL, URL ═══ -->
+  <section>
+    <h2>Text, email, and URL</h2>
+    <p class="note">
+      JET types <code>text</code>, <code>email</code>, <code>url</code>. Native
+      is unstyled rather than wrong, so these keep the element and take over
+      every state.
+    </p>
+    <div class="field" style="display:grid;gap:var(--space-4)">
+      <div>
+        <label class="label" for="f-text">Site name</label>
+        <input id="f-text" class="control" type="text" placeholder="Acme HQ">
+      </div>
+      <div>
+        <label class="label" for="f-email">Email</label>
+        <input id="f-email" class="control is-error" type="email"
+               value="name@" aria-invalid="true" aria-describedby="f-email-err">
+        <p class="err" id="f-email-err">
+          <span class="icon" aria-hidden="true">error</span>
+          Add the part after the at sign, like name@company.com
+        </p>
+      </div>
+      <div>
+        <label class="label" for="f-bar">Barcode</label>
+        <div class="gps-row">
+          <!-- Wire the scan button to the device camera in the JET mobile app.
+               Keep the text input working so a code can always be typed in. -->
+          <input id="f-bar" class="control" type="text" inputmode="numeric" placeholder="Scan or type">
+          <button type="button" class="btn ghost" data-scan>
+            <span class="icon" aria-hidden="true">qr_code_scanner</span> Scan
+          </button>
+        </div>
+        <p class="help">Scan the code on the equipment, or type it in.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 6. TEXTAREA ═══ -->
+  <section>
+    <h2>Textarea</h2>
+    <p class="note">
+      JET type <code>textarea</code>. Grows with its content, and the native
+      resize handle is removed because dragging it breaks the layout.
+    </p>
+    <div class="field">
+      <label class="label" for="f-area">Findings</label>
+      <textarea id="f-area" class="control" data-autogrow
+                placeholder="What did you observe on site?"></textarea>
+      <p class="help">Include anything the next inspector should know.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 7. NUMERIC AND CURRENCY ═══ -->
+  <section>
+    <h2>Numeric and currency</h2>
+    <p class="note">
+      JET types <code>numeric</code> and <code>currency</code>, and they are two
+      different controls. A stepper needs one natural increment, so it suits a
+      bounded count and never an amount of money.
+    </p>
+    <div class="field" style="display:grid;gap:var(--space-4)">
+      <div>
+        <label class="label" for="f-num">Quantity</label>
+        <div class="stepper" data-stepper data-min="0" data-max="99" data-step="1">
+          <button type="button" class="step-btn" data-dec aria-label="Decrease quantity">
+            <span class="icon" aria-hidden="true">remove</span>
+          </button>
+          <input id="f-num" class="control" type="text" inputmode="numeric" value="1" data-num>
+          <button type="button" class="step-btn" data-inc aria-label="Increase quantity">
+            <span class="icon" aria-hidden="true">add</span>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="label" for="f-cur">Repair cost</label>
+        <div class="money" data-money data-locale="id-ID" data-min="0">
+          <span class="prefix" aria-hidden="true">Rp</span>
+          <input id="f-cur" class="control" type="text" inputmode="decimal"
+                 value="250000" autocomplete="off" data-num
+                 aria-describedby="f-cur-echo">
+        </div>
+        <p class="money-echo" id="f-cur-echo" data-echo aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 8. TIME AND DATETIME ═══ -->
+  <section>
+    <h2>Time and date-time</h2>
+    <p class="note">
+      JET types <code>time</code> (<code>HH:MM</code>) and <code>datetime</code>
+      (<code>YYYY/MM/DD HH:MM</code>). The native pickers are unstylable and
+      their 12h/24h format follows the operating system, not your form.
+    </p>
+    <div class="field" style="display:grid;gap:var(--space-4)">
+      <div>
+        <span class="label" id="time-label">Shift start</span>
+        <div class="combo" data-timepicker>
+          <button type="button" class="control" aria-haspopup="dialog"
+                  aria-expanded="false" aria-labelledby="time-label">
+            <span class="icon" aria-hidden="true">schedule</span>
+            <span class="val is-placeholder" data-val>Choose a time</span>
+          </button>
+          <div class="timepop" role="dialog" aria-label="Choose a time" hidden>
+            <div class="timecol" data-hours role="listbox" aria-label="Hour">
+              <div class="timecol-head" aria-hidden="true">Hour</div>
+            </div>
+            <div class="timecol" data-mins role="listbox" aria-label="Minute">
+              <div class="timecol-head" aria-hidden="true">Min</div>
+            </div>
+          </div>
+        </div>
+        <p class="help">Use the 24-hour clock.</p>
+      </div>
+      <div>
+        <span class="label" id="dt-label">Reported at</span>
+        <div class="combo" data-datetime>
+          <button type="button" class="control" aria-haspopup="dialog"
+                  aria-expanded="false" aria-labelledby="dt-label">
+            <span class="icon" aria-hidden="true">event</span>
+            <span class="val is-placeholder" data-val>Choose date and time</span>
+          </button>
+          <div class="cal" role="dialog" aria-label="Choose date and time" hidden style="width:340px">
+            <div class="cal-head">
+              <button type="button" class="cal-nav" data-prev aria-label="Previous month">
+                <span class="icon" aria-hidden="true">chevron_left</span>
+              </button>
+              <span class="cal-title" data-title aria-live="polite"></span>
+              <button type="button" class="cal-nav" data-next aria-label="Next month">
+                <span class="icon" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+            <div class="cal-grid" data-grid></div>
+            <div style="display:flex;gap:var(--space-2);align-items:center;margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--color-border)">
+              <span class="icon" aria-hidden="true" style="color:var(--color-text-muted)">schedule</span>
+              <div class="stepper" style="flex:1">
+                <input class="control" type="text" inputmode="numeric" value="09" data-hh
+                       aria-label="Hour" style="text-align:center;border-radius:var(--radius-md) 0 0 var(--radius-md)">
+                <input class="control" type="text" inputmode="numeric" value="00" data-mm
+                       aria-label="Minute" style="text-align:center;border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0">
+              </div>
+              <button type="button" class="btn" data-apply>Apply</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 9. DROPDOWN (CREATABLE) ═══ -->
+  <section>
+    <h2>Dropdown that accepts a new value</h2>
+    <p class="note">
+      JET type <code>dropdown</code>, where users add options freely. Filters as
+      you type and offers to add what is not there yet.
+      <code>dropdownprepopulated</code> uses the listbox at the top of this page.
+    </p>
+    <div class="field">
+      <label class="label" for="f-combo">Equipment</label>
+      <div class="combo" data-creatable>
+        <input id="f-combo" class="control" type="text" role="combobox"
+               aria-expanded="false" aria-autocomplete="list" aria-controls="eq-list"
+               placeholder="Search or add equipment">
+        <ul class="listbox" id="eq-list" role="listbox" aria-label="Equipment" hidden></ul>
+      </div>
+      <p class="help">Enter picks the highlighted option, or adds a new one.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 10. GPS ═══ -->
+  <section>
+    <h2>Coordinates</h2>
+    <p class="note">
+      JET type <code>gps</code>, stored as <code>lat,lng</code>. There is no
+      native control for this at all, so the usual fallback is a bare text box.
+      Drag the map to move the pin, or use the device location.
+    </p>
+    <div class="field">
+      <span class="label">Site location</span>
+      <div data-gps>
+        <div class="pad" style="border-style:solid">
+          <div data-map style="position:relative;height:220px;overflow:hidden;background:var(--color-border);cursor:grab"></div>
+          <div data-pin style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;color:var(--color-primary);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">
+            <span class="icon" style="font-size:36px">location_on</span>
+          </div>
+        </div>
+        <div class="gps-row" style="margin-top:var(--space-2)">
+          <input class="control" data-coords readonly value="-6.200000,106.816666" aria-label="Coordinates">
+          <button type="button" class="btn ghost" data-locate>
+            <span class="icon" aria-hidden="true">my_location</span> Locate me
+          </button>
+        </div>
+        <p class="help" data-gps-status>Drag the map to set the pin.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 11. SIGNATURE AND FREE DRAWING ═══ -->
+  <section>
+    <h2>Signature and free drawing</h2>
+    <p class="note">
+      JET types <code>signature</code> and <code>freeDrawing</code>. Pointer
+      driven, so a finger, a stylus and a mouse all work. Exports a data URL for
+      the file field.
+    </p>
+    <div class="field">
+      <span class="label">Inspector signature</span>
+      <div data-pad>
+        <div class="pad">
+          <canvas></canvas>
+          <div class="pad-hint">Sign here</div>
+        </div>
+        <div class="pad-tools">
+          <button type="button" class="btn ghost" data-undo disabled>
+            <span class="icon" aria-hidden="true">undo</span> Undo
+          </button>
+          <button type="button" class="btn ghost" data-clear disabled>
+            <span class="icon" aria-hidden="true">delete</span> Clear
+          </button>
+          <span class="help" style="margin:0 0 0 auto" data-pad-status>Not signed yet</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 12. CAMERA ═══ -->
+  <section>
+    <h2>Camera</h2>
+    <p class="note">
+      JET types <code>camera-low</code>, <code>camera</code>,
+      <code>camera-hight</code>. Capture, preview, retake. The tier sets the
+      quality the JET mobile app captures at.
+    </p>
+    <div class="field" data-camera>
+      <span class="label">Site photo</span>
+      <div class="shot" data-shot>
+        <span class="icon" aria-hidden="true">photo_camera</span>
+      </div>
+      <input type="file" class="sr-only" accept="image/*" capture="environment"
+             data-capture tabindex="-1" aria-hidden="true">
+      <div class="shot-tools">
+        <button type="button" class="btn" data-take>
+          <span class="icon" aria-hidden="true">photo_camera</span> Take photo
+        </button>
+        <button type="button" class="btn ghost" data-retake hidden>
+          <span class="icon" aria-hidden="true">refresh</span> Retake
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 13. VIDEO URL ═══ -->
+  <section>
+    <h2>Barcode</h2>
+    <p class="note">
+      JET type <code>barcode</code>. The value is text, so it can always be typed
+      when a scan will not read: a damaged label on a pallet still has to be
+      recorded. The scan trigger sits inside the field rather than beside it, so
+      one thumb reaches both.
+    </p>
+    <div class="field" data-barcode>
+      <label class="label" for="f-bar">Asset tag</label>
+      <div class="with-trigger">
+        <input id="f-bar" class="control" data-barinput inputmode="text"
+               autocomplete="off" placeholder="Scan or type the tag">
+        <button class="icon-btn trigger" type="button" data-barscan
+                aria-label="Scan a barcode">
+          <span class="icon" aria-hidden="true">barcode_scanner</span>
+        </button>
+      </div>
+      <p class="help" data-barstatus>The camera opens on scan. Typing always works.</p>
+    </div>
+
+    <h2>Resource room</h2>
+    <p class="note">
+      JET type <code>resource</code>. Unlike a file field, which holds one
+      attachment, a resource room holds many and the record owns the room. The
+      control is therefore a list with an add, not an input: it has to show what
+      is already there, and it needs an empty state because a new record's room
+      is always empty.
+    </p>
+    <div class="field" data-resource>
+      <span class="label" id="f-room-lbl">Site photos and documents</span>
+      <ul class="room" data-roomlist aria-labelledby="f-room-lbl">
+        <li class="room-item">
+          <span class="icon" aria-hidden="true">description</span>
+          <span class="room-name">Site survey.pdf</span>
+          <span class="room-meta">2.4 MB</span>
+          <button class="icon-btn" type="button" aria-label="Remove Site survey.pdf">
+            <span class="icon" aria-hidden="true">close</span>
+          </button>
+        </li>
+        <li class="room-item">
+          <span class="icon" aria-hidden="true">image</span>
+          <span class="room-name">Loading bay east.jpg</span>
+          <span class="room-meta">1.1 MB</span>
+          <button class="icon-btn" type="button" aria-label="Remove Loading bay east.jpg">
+            <span class="icon" aria-hidden="true">close</span>
+          </button>
+        </li>
+      </ul>
+      <p class="room-empty" data-roomempty hidden>
+        Nothing filed yet. Add the survey and any photos taken on site.
+      </p>
+      <button class="btn ghost" type="button" data-roomadd>
+        <span class="icon" aria-hidden="true">add</span> Add a file
+      </button>
+      <p class="help">Files stay with this record and are visible to anyone who can open it.</p>
+    </div>
+
+    <h2>Video link</h2>
+    <p class="note">
+      JET type <code>videourl</code>, stored as a plain URL string. Paste a link
+      and the control resolves a poster frame instead of showing a raw string.
+    </p>
+    <div class="field" data-videourl>
+      <label class="label" for="f-vid">Walkthrough video</label>
+      <input id="f-vid" class="control" type="url" data-vurl
+             placeholder="https://www.youtube.com/watch?v=...">
+      <div class="vthumb" data-vthumb hidden>
+        <img alt="" data-vimg>
+        <span class="play"><span class="icon" aria-hidden="true">play_arrow</span></span>
+      </div>
+      <p class="help" data-vstatus>Paste a YouTube or Vimeo link.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ─────────── 1. LISTBOX ─────────── */
+(function () {
+  const SITES = [
+    'Acme HQ', 'Bandung warehouse', 'Cikarang plant',
+    'Denpasar branch', 'Surabaya depot', 'Medan office'
+  ];
+
+  document.querySelectorAll('[data-combo]').forEach(function (combo) {
+    const btn  = combo.querySelector('.control');
+    const list = combo.querySelector('.listbox');
+    const val  = combo.querySelector('[data-val]');
+
+    let active = -1;          // focused option index
+    let picked = -1;          // committed selection
+    let typed  = '';
+    let typeTimer;
+
+    SITES.forEach(function (name, i) {
+      const li = document.createElement('li');
+      li.className = 'option';
+      li.setAttribute('role', 'option');
+      li.id = 'site-opt-' + i;
+      li.setAttribute('aria-selected', 'false');
+      li.innerHTML = '<span>' + name + '</span><span class="icon tick" aria-hidden="true">check</span>';
+      li.addEventListener('click', function () { commit(i); close(); btn.focus(); });
+      li.addEventListener('mousemove', function () { setActive(i); });
+      list.appendChild(li);
+    });
+
+    const opts = Array.from(list.children);
+
+    function open() {
+      list.hidden = false;
+      requestAnimationFrame(function () { list.classList.add('is-open'); });
+      btn.setAttribute('aria-expanded', 'true');
+      setActive(picked > -1 ? picked : 0);
+    }
+
+    function close() {
+      list.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.removeAttribute('aria-activedescendant');
+      active = -1;
+      opts.forEach(function (o) { o.classList.remove('is-active'); });
+      setTimeout(function () { if (!list.classList.contains('is-open')) list.hidden = true; }, 150);
+    }
+
+    function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+
+    function setActive(i) {
+      if (i < 0 || i >= opts.length) return;
+      active = i;
+      opts.forEach(function (o, n) { o.classList.toggle('is-active', n === i); });
+      btn.setAttribute('aria-activedescendant', opts[i].id);
+      opts[i].scrollIntoView({ block: 'nearest' });
+    }
+
+    function commit(i) {
+      picked = i;
+      opts.forEach(function (o, n) { o.setAttribute('aria-selected', String(n === i)); });
+      val.textContent = SITES[i];
+      val.classList.remove('is-placeholder');
+    }
+
+    btn.addEventListener('click', function () { isOpen() ? close() : open(); });
+
+    btn.addEventListener('keydown', function (e) {
+      const k = e.key;
+
+      if (!isOpen() && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ')) {
+        e.preventDefault(); open(); return;
+      }
+      if (!isOpen()) return;
+
+      if (k === 'ArrowDown')      { e.preventDefault(); setActive(Math.min(active + 1, opts.length - 1)); }
+      else if (k === 'ArrowUp')   { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
+      else if (k === 'Home')      { e.preventDefault(); setActive(0); }
+      else if (k === 'End')       { e.preventDefault(); setActive(opts.length - 1); }
+      else if (k === 'Enter' || k === ' ') { e.preventDefault(); if (active > -1) { commit(active); close(); } }
+      else if (k === 'Escape')    { e.preventDefault(); close(); }
+      else if (k === 'Tab')       { close(); }
+      else if (k.length === 1) {
+        clearTimeout(typeTimer);
+        typed += k.toLowerCase();
+        typeTimer = setTimeout(function () { typed = ''; }, 600);
+        const hit = SITES.findIndex(function (s) { return s.toLowerCase().startsWith(typed); });
+        if (hit > -1) setActive(hit);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !combo.contains(e.target)) close();
+    });
+  });
+})();
+
+/* ─────────── 2. DATE PICKER ─────────── */
+(function () {
+  const DOW    = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  function ymd(d) {
+    return d.getFullYear() + '-' +
+           String(d.getMonth() + 1).padStart(2,'0') + '-' +
+           String(d.getDate()).padStart(2,'0');
+  }
+
+  document.querySelectorAll('[data-datepicker]').forEach(function (root) {
+    const btn   = root.querySelector('.control');
+    const cal   = root.querySelector('.cal');
+    const val   = root.querySelector('[data-val]');
+    const title = root.querySelector('[data-title]');
+    const grid  = root.querySelector('[data-grid]');
+
+    let view     = new Date(today.getFullYear(), today.getMonth(), 1);
+    let selected = null;
+    let cursor   = new Date(today);
+
+    function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+
+    function open() {
+      cal.hidden = false;
+      requestAnimationFrame(function () { cal.classList.add('is-open'); });
+      btn.setAttribute('aria-expanded', 'true');
+      view = new Date((selected || today).getFullYear(), (selected || today).getMonth(), 1);
+      cursor = new Date(selected || today);
+      render();
+      const f = grid.querySelector('.cal-day:not(.is-muted):not(:disabled)[data-focus]');
+      if (f) f.focus();
+    }
+
+    function close() {
+      cal.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      setTimeout(function () { if (!cal.classList.contains('is-open')) cal.hidden = true; }, 150);
+    }
+
+    function render() {
+      title.textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
+      grid.innerHTML = '';
+
+      DOW.forEach(function (d) {
+        const c = document.createElement('div');
+        c.className = 'cal-dow';
+        c.textContent = d;
+        c.setAttribute('aria-hidden', 'true');
+        grid.appendChild(c);
+      });
+
+      // Monday-first offset
+      const first  = new Date(view.getFullYear(), view.getMonth(), 1);
+      const offset = (first.getDay() + 6) % 7;
+      const start  = new Date(first);
+      start.setDate(1 - offset);
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cal-day';
+        b.textContent = d.getDate();
+        b.dataset.date = ymd(d);
+
+        if (d.getMonth() !== view.getMonth()) b.classList.add('is-muted');
+        if (d.getTime() === today.getTime())  b.classList.add('is-today');
+        if (d < today) b.disabled = true;
+
+        const isSel = selected && d.getTime() === selected.getTime();
+        b.setAttribute('aria-selected', String(!!isSel));
+        if (d.getTime() === cursor.getTime()) b.dataset.focus = '1';
+        b.tabIndex = d.getTime() === cursor.getTime() ? 0 : -1;
+
+        b.addEventListener('click', function () {
+          selected = new Date(d);
+          val.textContent = selected.toLocaleDateString('en-GB',
+            { day: 'numeric', month: 'short', year: 'numeric' });
+          val.classList.remove('is-placeholder');
+          close();
+          btn.focus();
+        });
+
+        grid.appendChild(b);
+      }
+    }
+
+    function move(days) {
+      const next = new Date(cursor);
+      next.setDate(cursor.getDate() + days);
+      cursor = next;
+      if (cursor.getMonth() !== view.getMonth() || cursor.getFullYear() !== view.getFullYear()) {
+        view = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+      }
+      render();
+      const f = grid.querySelector('[data-focus]');
+      if (f) f.focus();
+    }
+
+    function shiftMonth(delta) {
+      view = new Date(view.getFullYear(), view.getMonth() + delta, 1);
+      cursor = new Date(view);
+      render();
+    }
+
+    btn.addEventListener('click', function () { isOpen() ? close() : open(); });
+    root.querySelector('[data-prev]').addEventListener('click', function () { shiftMonth(-1); });
+    root.querySelector('[data-next]').addEventListener('click', function () { shiftMonth(1); });
+
+    cal.addEventListener('keydown', function (e) {
+      const k = e.key;
+      if (k === 'Escape')          { e.preventDefault(); close(); btn.focus(); }
+      else if (k === 'ArrowLeft')  { e.preventDefault(); move(-1); }
+      else if (k === 'ArrowRight') { e.preventDefault(); move(1); }
+      else if (k === 'ArrowUp')    { e.preventDefault(); move(-7); }
+      else if (k === 'ArrowDown')  { e.preventDefault(); move(7); }
+      else if (k === 'PageUp')     { e.preventDefault(); shiftMonth(-1); }
+      else if (k === 'PageDown')   { e.preventDefault(); shiftMonth(1); }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !root.contains(e.target)) close();
+    });
+  });
+})();
+
+/* ─────────── 3. FILE UPLOAD ─────────── */
+(function () {
+  const MAX = 5 * 1024 * 1024;
+
+  function human(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+
+  document.querySelectorAll('[data-upload]').forEach(function (root) {
+    const drop  = root.querySelector('[data-drop]');
+    const input = root.querySelector('[data-input]');
+    const list  = root.querySelector('[data-list]');
+    const empty = root.querySelector('[data-empty]');
+
+    const files = [];
+
+    function sync() { empty.style.display = files.length ? 'none' : ''; }
+
+    function add(fileList) {
+      Array.from(fileList).forEach(function (f) {
+        const row = document.createElement('li');
+        row.className = 'file-row';
+
+        const tooBig = f.size > MAX;
+
+        row.innerHTML =
+          '<span class="icon" aria-hidden="true">' + (tooBig ? 'error' : 'description') + '</span>' +
+          '<span class="file-meta">' +
+            '<span class="file-name"></span>' +
+            '<span class="file-size"></span>' +
+            (tooBig ? '' : '<span class="bar"><span></span></span>') +
+          '</span>' +
+          '<button type="button" class="file-remove" aria-label="Remove file">' +
+            '<span class="icon" aria-hidden="true">close</span>' +
+          '</button>';
+
+        row.querySelector('.file-name').textContent = f.name;
+
+        const sizeEl = row.querySelector('.file-size');
+        if (tooBig) {
+          sizeEl.textContent = human(f.size) + '. Too large, max 5 MB. Remove it and attach a smaller file.';
+          sizeEl.style.color = 'var(--color-danger)';
+          row.querySelector('.icon').style.color = 'var(--color-danger)';
+        } else {
+          sizeEl.textContent = human(f.size);
+        }
+
+        row.querySelector('.file-remove').addEventListener('click', function () {
+          const i = files.indexOf(f);
+          if (i > -1) files.splice(i, 1);
+          row.remove();
+          sync();
+        });
+
+        list.appendChild(row);
+        files.push(f);
+
+        // Simulated progress. Replace with real upload progress.
+        if (!tooBig) {
+          const fill = row.querySelector('.bar span');
+          let pct = 0;
+          const t = setInterval(function () {
+            pct = Math.min(pct + 12 + Math.random() * 18, 100);
+            fill.style.width = pct + '%';
+            if (pct >= 100) {
+              clearInterval(t);
+              setTimeout(function () {
+                const bar = row.querySelector('.bar');
+                if (bar) bar.remove();
+                row.querySelector('.icon').textContent = 'check_circle';
+                row.querySelector('.icon').style.color = 'var(--color-success)';
+              }, 250);
+            }
+          }, 180);
+        }
+      });
+      sync();
+    }
+
+    drop.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () { add(input.files); input.value = ''; });
+
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) {
+        e.preventDefault(); drop.classList.add('is-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) {
+        e.preventDefault(); drop.classList.remove('is-over');
+      });
+    });
+    drop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files) add(e.dataTransfer.files);
+    });
+
+    sync();
+  });
+})();
+
+/* ─────────── 6. TEXTAREA AUTO-GROW ─────────── */
+(function () {
+  document.querySelectorAll('[data-autogrow]').forEach(function (ta) {
+    function grow() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }
+    ta.addEventListener('input', grow);
+    grow();
+  });
+})();
+
+/* ─────────── 7. STEPPER (numeric, currency) ─────────── */
+(function () {
+  document.querySelectorAll('[data-stepper]').forEach(function (root) {
+    const input = root.querySelector('[data-num]');
+    if (!input) return;
+
+    const min  = root.dataset.min  !== undefined ? Number(root.dataset.min)  : -Infinity;
+    const max  = root.dataset.max  !== undefined ? Number(root.dataset.max)  :  Infinity;
+    const step = Number(root.dataset.step || 1);
+    const isCurrency = root.dataset.currency === '1';
+
+    // raw() is what you send to JET: plain digits, no grouping.
+    function raw() { return input.value.replace(/[^\d.-]/g, ''); }
+    function num()  { const n = parseFloat(raw()); return isNaN(n) ? 0 : n; }
+    function show(n) {
+      input.value = isCurrency ? n.toLocaleString('id-ID') : String(n);
+      const dec = root.querySelector('[data-dec]');
+      const inc = root.querySelector('[data-inc]');
+      if (dec) dec.disabled = n - step < min;
+      if (inc) inc.disabled = n + step > max;
+    }
+    function set(n) { show(Math.min(Math.max(n, min), max)); }
+
+    const dec = root.querySelector('[data-dec]');
+    const inc = root.querySelector('[data-inc]');
+    if (dec) dec.addEventListener('click', function () { set(num() - step); });
+    if (inc) inc.addEventListener('click', function () { set(num() + step); });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp')   { e.preventDefault(); set(num() + step); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); set(num() - step); }
+    });
+    input.addEventListener('blur', function () { set(num()); });
+    // No wheel handler on purpose: a native number input changes value on scroll.
+
+    input.dataset.raw = String(num());
+    input.addEventListener('input', function () { input.dataset.raw = raw(); });
+    set(num());
+  });
+})();
+
+/* ─────────── 7b. MONEY (currency) ─────────── */
+(function () {
+  document.querySelectorAll('[data-money]').forEach(function (root) {
+    const input  = root.querySelector('[data-num]');
+    const echo   = document.querySelector('#' + input.getAttribute('aria-describedby'));
+    if (!input) return;
+
+    const locale = root.dataset.locale || 'id-ID';
+    const min    = root.dataset.min !== undefined ? Number(root.dataset.min) : -Infinity;
+    const group   = new Intl.NumberFormat(locale);
+    const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
+
+    // raw() is what you send to JET: plain digits, never the grouped display.
+    function raw() { return input.value.replace(/[^\d]/g, ''); }
+    function num() { const n = parseInt(raw(), 10); return isNaN(n) ? null : n; }
+
+    function render(focused) {
+      const n = num();
+      // Grouping while the caret is in the field moves it under the user's hands,
+      // so digits stay bare while focused and group on the way out.
+      if (n !== null && !focused) input.value = group.format(Math.max(n, min));
+      input.dataset.raw = n === null ? '' : String(n);
+      if (echo) echo.textContent = n === null || n === 0 ? '' : compact.format(n);
+    }
+
+    input.addEventListener('focus', function () { input.value = raw(); });
+    input.addEventListener('input', function () { render(true); });
+    input.addEventListener('blur',  function () { render(false); });
+    // No arrow-key or wheel stepping: there is no increment worth guessing.
+    render(false);
+  });
+})();
+
+/* ─────────── 8. TIME PICKER ─────────── */
+(function () {
+  document.querySelectorAll('[data-timepicker]').forEach(function (root) {
+    const btn  = root.querySelector('.control');
+    const pop  = root.querySelector('.timepop');
+    const val  = root.querySelector('[data-val]');
+    const hCol = root.querySelector('[data-hours]');
+    const mCol = root.querySelector('[data-mins]');
+
+    let hh = null, mm = null;
+
+    function cell(text, col, onPick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'timecell';
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', 'false');
+      b.textContent = text;
+      b.addEventListener('click', function () {
+        col.querySelectorAll('.timecell').forEach(function (c) { c.setAttribute('aria-selected', 'false'); });
+        b.setAttribute('aria-selected', 'true');
+        onPick(text);
+      });
+      col.appendChild(b);
+      return b;
+    }
+
+    for (let h = 0; h < 24; h++) {
+      cell(String(h).padStart(2, '0'), hCol, function (v) { hh = v; commit(); });
+    }
+    for (let m = 0; m < 60; m += 5) {
+      cell(String(m).padStart(2, '0'), mCol, function (v) { mm = v; commit(); });
+    }
+
+    function commit() {
+      if (hh === null || mm === null) return;
+      val.textContent = hh + ':' + mm;          // JET stores HH:MM
+      val.classList.remove('is-placeholder');
+      root.dataset.value = hh + ':' + mm;
+      close();
+      btn.focus();
+    }
+
+    function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+    function open() {
+      pop.hidden = false;
+      requestAnimationFrame(function () { pop.classList.add('is-open'); });
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      pop.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      setTimeout(function () { if (!pop.classList.contains('is-open')) pop.hidden = true; }, 150);
+    }
+
+    btn.addEventListener('click', function () { isOpen() ? close() : open(); });
+    pop.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !root.contains(e.target)) close();
+    });
+  });
+})();
+
+/* ─────────── 8b. DATETIME ─────────── */
+(function () {
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  const DOW = ['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  const pad = function (n) { return String(n).padStart(2, '0'); };
+
+  document.querySelectorAll('[data-datetime]').forEach(function (root) {
+    const btn   = root.querySelector('.control[aria-haspopup]');
+    const cal   = root.querySelector('.cal');
+    const val   = root.querySelector('[data-val]');
+    const title = root.querySelector('[data-title]');
+    const grid  = root.querySelector('[data-grid]');
+    const hhEl  = root.querySelector('[data-hh]');
+    const mmEl  = root.querySelector('[data-mm]');
+
+    let view = new Date(today.getFullYear(), today.getMonth(), 1);
+    let sel  = null;
+
+    function render() {
+      title.textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
+      grid.innerHTML = '';
+      DOW.forEach(function (d) {
+        const c = document.createElement('div');
+        c.className = 'cal-dow'; c.textContent = d; c.setAttribute('aria-hidden','true');
+        grid.appendChild(c);
+      });
+      const first = new Date(view.getFullYear(), view.getMonth(), 1);
+      const start = new Date(first);
+      start.setDate(1 - ((first.getDay() + 6) % 7));
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(start); d.setDate(start.getDate() + i);
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cal-day'; b.textContent = d.getDate();
+        b.dataset.date = d.getFullYear() + '/' + pad(d.getMonth()+1) + '/' + pad(d.getDate());
+        if (d.getMonth() !== view.getMonth()) b.classList.add('is-muted');
+        if (d.getTime() === today.getTime()) b.classList.add('is-today');
+        b.setAttribute('aria-selected', String(!!sel && d.getTime() === sel.getTime()));
+        b.addEventListener('click', function () {
+          sel = new Date(d);
+          render();
+        });
+        grid.appendChild(b);
+      }
+    }
+
+    function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+    function open() {
+      cal.hidden = false;
+      requestAnimationFrame(function () { cal.classList.add('is-open'); });
+      btn.setAttribute('aria-expanded','true');
+      render();
+    }
+    function close() {
+      cal.classList.remove('is-open');
+      btn.setAttribute('aria-expanded','false');
+      setTimeout(function () { if (!cal.classList.contains('is-open')) cal.hidden = true; }, 150);
+    }
+
+    btn.addEventListener('click', function () { isOpen() ? close() : open(); });
+    root.querySelector('[data-prev]').addEventListener('click', function () {
+      view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render();
+    });
+    root.querySelector('[data-next]').addEventListener('click', function () {
+      view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render();
+    });
+
+    function clamp(el, max) {
+      let n = parseInt(el.value.replace(/\D/g,''), 10);
+      if (isNaN(n)) n = 0;
+      el.value = pad(Math.min(Math.max(n, 0), max));
+    }
+    hhEl.addEventListener('blur', function () { clamp(hhEl, 23); });
+    mmEl.addEventListener('blur', function () { clamp(mmEl, 59); });
+
+    root.querySelector('[data-apply]').addEventListener('click', function () {
+      if (!sel) { root.dataset.error = 'no-date'; return; }
+      clamp(hhEl, 23); clamp(mmEl, 59);
+      // JET stores YYYY/MM/DD HH:MM
+      const s = sel.getFullYear() + '/' + pad(sel.getMonth()+1) + '/' + pad(sel.getDate())
+              + ' ' + hhEl.value + ':' + mmEl.value;
+      val.textContent = s;
+      val.classList.remove('is-placeholder');
+      root.dataset.value = s;
+      close(); btn.focus();
+    });
+
+    cal.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !root.contains(e.target)) close();
+    });
+  });
+})();
+
+/* ─────────── 9. CREATABLE COMBOBOX (dropdown) ─────────── */
+(function () {
+  document.querySelectorAll('[data-creatable]').forEach(function (root) {
+    const input = root.querySelector('input');
+    const list  = root.querySelector('.listbox');
+    let options = ['Excavator', 'Forklift', 'Generator', 'Scaffolding', 'Welding set'];
+    let active  = -1;
+
+    function isOpen() { return input.getAttribute('aria-expanded') === 'true'; }
+
+    function open()  {
+      list.hidden = false;
+      requestAnimationFrame(function () { list.classList.add('is-open'); });
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function close() {
+      list.classList.remove('is-open');
+      input.setAttribute('aria-expanded', 'false');
+      active = -1;
+      setTimeout(function () { if (!list.classList.contains('is-open')) list.hidden = true; }, 150);
+    }
+
+    function render() {
+      const q = input.value.trim();
+      const hits = options.filter(function (o) { return o.toLowerCase().includes(q.toLowerCase()); });
+      list.innerHTML = '';
+      active = -1;
+
+      hits.forEach(function (name) {
+        const li = document.createElement('li');
+        li.className = 'option';
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.textContent = name;
+        li.addEventListener('click', function () { pick(name); });
+        list.appendChild(li);
+      });
+
+      const exact = options.some(function (o) { return o.toLowerCase() === q.toLowerCase(); });
+      if (q && !exact) {
+        const li = document.createElement('li');
+        li.className = 'option create-row';
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.dataset.create = '1';
+        li.innerHTML = '<span class="icon" aria-hidden="true">add</span><span>Add "' + q + '"</span>';
+        li.addEventListener('click', function () { create(q); });
+        list.appendChild(li);
+      }
+
+      if (!list.children.length) {
+        const p = document.createElement('li');
+        p.className = 'no-hit';
+        p.textContent = 'No equipment matches. Type to add one.';
+        list.appendChild(p);
+      }
+      setActive(0);
+    }
+
+    function items() {
+      return Array.from(list.querySelectorAll('.option'));
+    }
+    function setActive(i) {
+      const els = items();
+      if (!els.length) return;
+      active = Math.min(Math.max(i, 0), els.length - 1);
+      els.forEach(function (el, n) { el.classList.toggle('is-active', n === active); });
+      els[active].scrollIntoView({ block: 'nearest' });
+    }
+    function pick(name) { input.value = name; root.dataset.value = name; close(); }
+    function create(name) {
+      options.push(name);
+      root.dataset.created = name;
+      pick(name);
+    }
+
+    input.addEventListener('focus', function () { render(); open(); });
+    input.addEventListener('input', function () { if (!isOpen()) open(); render(); });
+
+    input.addEventListener('keydown', function (e) {
+      if (!isOpen() && (e.key === 'ArrowDown')) { render(); open(); return; }
+      if (!isOpen()) return;
+      if (e.key === 'ArrowDown')      { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp')   { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter')     {
+        e.preventDefault();
+        const el = items()[active];
+        if (!el) return;
+        el.dataset.create ? create(input.value.trim()) : pick(el.textContent);
+      }
+      else if (e.key === 'Escape')    { e.preventDefault(); close(); }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !root.contains(e.target)) close();
+    });
+  });
+})();
+
+/* ─────────── 10. GPS / MAP ───────────
+   Slippy map on OpenStreetMap raster tiles, no library and no API key.
+   For production, point TILE at your own tile source or provider. */
+(function () {
+  const TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const SIZE = 256;
+
+  document.querySelectorAll('[data-gps]').forEach(function (root) {
+    const map    = root.querySelector('[data-map]');
+    const coords = root.querySelector('[data-coords]');
+    const status = root.querySelector('[data-gps-status]');
+
+    let z = 15;
+    let lat = -6.200000, lng = 106.816666;
+
+    function lon2x(l, zz) { return (l + 180) / 360 * Math.pow(2, zz); }
+    function lat2y(l, zz) {
+      const r = l * Math.PI / 180;
+      return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * Math.pow(2, zz);
+    }
+    function x2lon(x, zz) { return x / Math.pow(2, zz) * 360 - 180; }
+    function y2lat(y, zz) {
+      const n = Math.PI - 2 * Math.PI * y / Math.pow(2, zz);
+      return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+    }
+
+    function draw() {
+      const w = map.clientWidth || 380, h = map.clientHeight || 220;
+      const cx = lon2x(lng, z), cy = lat2y(lat, z);
+      const cols = Math.ceil(w / SIZE) + 2, rows = Math.ceil(h / SIZE) + 2;
+      const x0 = Math.floor(cx - cols / 2), y0 = Math.floor(cy - rows / 2);
+
+      let html = '';
+      for (let i = 0; i <= cols; i++) {
+        for (let j = 0; j <= rows; j++) {
+          const tx = x0 + i, ty = y0 + j;
+          const max = Math.pow(2, z);
+          if (ty < 0 || ty >= max) continue;
+          const wx = ((tx % max) + max) % max;
+          const left = Math.round((tx - cx) * SIZE + w / 2);
+          const top  = Math.round((ty - cy) * SIZE + h / 2);
+          const url = TILE.replace('{z}', z).replace('{x}', wx).replace('{y}', ty);
+          html += '<img src="' + url + '" alt="" draggable="false" style="position:absolute;'
+               +  'left:' + left + 'px;top:' + top + 'px;width:256px;height:256px;user-select:none">';
+        }
+      }
+      map.innerHTML = html;
+      coords.value = lat.toFixed(6) + ',' + lng.toFixed(6);   // JET stores lat,lng
+      root.dataset.value = coords.value;
+    }
+
+    // Drag to pan. The pin is fixed at center, so panning moves the coordinate.
+    let dragging = false, sx = 0, sy = 0, slat = 0, slng = 0;
+
+    map.addEventListener('pointerdown', function (e) {
+      dragging = true; sx = e.clientX; sy = e.clientY; slat = lat; slng = lng;
+      try { map.setPointerCapture(e.pointerId); } catch (err) { /* pointer already released */ }
+      map.style.cursor = 'grabbing';
+    });
+    map.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      const scale = Math.pow(2, z) * SIZE;
+      const cx = lon2x(slng, z) * SIZE - (e.clientX - sx);
+      const cy = lat2y(slat, z) * SIZE - (e.clientY - sy);
+      lng = x2lon(cx / SIZE, z);
+      lat = y2lat(cy / SIZE, z);
+      if (lat >  85) lat =  85;
+      if (lat < -85) lat = -85;
+      draw();
+    });
+    ['pointerup','pointercancel'].forEach(function (ev) {
+      map.addEventListener(ev, function () { dragging = false; map.style.cursor = 'grab'; });
+    });
+
+    map.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      z = Math.min(Math.max(z + (e.deltaY < 0 ? 1 : -1), 3), 19);
+      draw();
+    }, { passive: false });
+
+    root.querySelector('[data-locate]').addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        status.textContent = 'This device cannot report a location. Drag the map instead.';
+        return;
+      }
+      status.textContent = 'Finding your location...';
+      navigator.geolocation.getCurrentPosition(
+        function (p) {
+          lat = p.coords.latitude; lng = p.coords.longitude; z = 17;
+          draw();
+          status.textContent = 'Located to within ' + Math.round(p.coords.accuracy) + ' m.';
+        },
+        function () {
+          status.textContent = 'Location permission denied. Drag the map to set the pin.';
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    draw();
+    window.addEventListener('resize', draw);
+  });
+})();
+
+/* ─────────── 11. SIGNATURE / FREE DRAWING ─────────── */
+(function () {
+  document.querySelectorAll('[data-pad]').forEach(function (root) {
+    const wrap   = root.querySelector('.pad');
+    const canvas = root.querySelector('canvas');
+    const ctx    = canvas.getContext('2d');
+    const undoBt = root.querySelector('[data-undo]');
+    const clrBt  = root.querySelector('[data-clear]');
+    const status = root.querySelector('[data-pad-status]');
+
+    let strokes = [], current = null, drawing = false;
+
+    function fit() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width  = Math.round(r.width  * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      repaint();
+    }
+
+    function repaint() {
+      const r = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      ctx.strokeStyle = getComputedStyle(document.documentElement)
+                          .getPropertyValue('--color-text').trim() || '#000';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      strokes.forEach(function (s) {
+        if (s.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(s[0].x, s[0].y);
+        for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
+        ctx.stroke();
+      });
+      const has = strokes.length > 0;
+      wrap.classList.toggle('is-drawn', has);
+      undoBt.disabled = !has;
+      clrBt.disabled  = !has;
+      status.textContent = has ? 'Signed' : 'Not signed yet';
+      root.dataset.value = has ? canvas.toDataURL('image/png') : '';
+    }
+
+    function pt(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      drawing = true; current = [pt(e)]; strokes.push(current);
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* pointer already released */ }
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!drawing) return;
+      current.push(pt(e));
+      repaint();
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function (ev) {
+      canvas.addEventListener(ev, function () {
+        if (!drawing) return;
+        drawing = false;
+        if (current && current.length < 2) strokes.pop();
+        repaint();
+      });
+    });
+
+    undoBt.addEventListener('click', function () { strokes.pop(); repaint(); });
+    clrBt.addEventListener('click',  function () { strokes = []; repaint(); });
+
+    fit();
+    window.addEventListener('resize', fit);
+  });
+})();
+
+/* ─────────── 12. CAMERA ─────────── */
+(function () {
+  document.querySelectorAll('[data-camera]').forEach(function (root) {
+    const shot   = root.querySelector('[data-shot]');
+    const input  = root.querySelector('[data-capture]');
+    const take   = root.querySelector('[data-take]');
+    const retake = root.querySelector('[data-retake]');
+
+    take.addEventListener('click', function () { input.click(); });
+    retake.addEventListener('click', function () { input.click(); });
+
+    input.addEventListener('change', function () {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      shot.innerHTML = '<img alt="Site photo preview">';
+      shot.querySelector('img').src = url;
+      shot.style.borderStyle = 'solid';
+      take.hidden = true;
+      retake.hidden = false;
+      root.dataset.value = f.name;
+      input.value = '';
+    });
+  });
+})();
+
+/* ─────────── 13. VIDEO URL ─────────── */
+(function () {
+  document.querySelectorAll('[data-videourl]').forEach(function (root) {
+    const input  = root.querySelector('[data-vurl]');
+    const thumb  = root.querySelector('[data-vthumb]');
+    const img    = root.querySelector('[data-vimg]');
+    const status = root.querySelector('[data-vstatus]');
+
+    function youtubeId(u) {
+      const m = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function resolve() {
+      const u = input.value.trim();
+      if (!u) {
+        thumb.hidden = true;
+        input.classList.remove('is-error');
+        status.textContent = 'Paste a YouTube or Vimeo link.';
+        return;
+      }
+      const id = youtubeId(u);
+      if (id) {
+        img.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg';
+        thumb.hidden = false;
+        input.classList.remove('is-error');
+        status.textContent = 'Preview resolved.';
+        root.dataset.value = u;
+        return;
+      }
+      if (/^https?:\/\//i.test(u)) {
+        thumb.hidden = true;
+        input.classList.remove('is-error');
+        status.textContent = 'Link saved. No preview available for this host.';
+        root.dataset.value = u;
+        return;
+      }
+      thumb.hidden = true;
+      input.classList.add('is-error');
+      status.textContent = 'Start the link with https:// so it opens on every device.';
+    }
+
+    input.addEventListener('input', resolve);
+    input.addEventListener('blur', resolve);
+  });
+})();
+</script>
+</body>
+</html>

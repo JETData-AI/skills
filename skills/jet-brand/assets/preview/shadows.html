@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  :root {
+    --ink: #1A1D26;
+    --mute: #6B7280;
+    --line: #E2E5EB;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 34px 28px 28px;
+    background: #F7F8FA;
+    font-family: var(--font-body);
+    color: var(--ink);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    height: 96px;
+    border: 1px solid transparent;
+  }
+  .card.sm  { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .card.md  { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card.lg  { box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+  .card.glow {
+    box-shadow: 0 0 20px rgba(15,176,188,0.25);
+    background: linear-gradient(155deg, #194E95 0%, #0D7A83 100%);
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.3;
+  }
+  .token {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .use {
+    font-size: 10.5px;
+    color: var(--mute);
+  }
+  .val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 9.5px;
+    color: var(--color-primary-dark, #0D949E);
+    letter-spacing: 0.01em;
+  }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="cell">
+      <div class="card sm"></div>
+      <div class="meta">
+        <span class="token">--shadow-sm</span>
+        <span class="use">Dropdowns · Inputs · Hairline lift</span>
+        <span class="val">0 1 3 · rgba(0,0,0,.06)</span>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="card md"></div>
+      <div class="meta">
+        <span class="token">--shadow-md</span>
+        <span class="use">Cards · Popovers · Hover</span>
+        <span class="val">0 4 16 · rgba(0,0,0,.08)</span>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="card lg"></div>
+      <div class="meta">
+        <span class="token">--shadow-lg</span>
+        <span class="use">Modals · Forms</span>
+        <span class="val">0 12 40 · rgba(0,0,0,.12)</span>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="card glow"></div>
+      <div class="meta">
+        <span class="token">--glow-primary</span>
+        <span class="use">Accent · Hero CTA on dark</span>
+        <span class="val">0 0 20 · rgba(15,176,188,.25)</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

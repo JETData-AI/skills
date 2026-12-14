@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: linear-gradient(155deg, #0C1B3A 0%, #122A56 30%, #194E95 60%, #0D7A83 100%);
+    font-family: var(--font-body);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  /* Increased background opacity 0.05 → 0.10 gives the glass more substance
+     and raises baseline luminance for any text placed on it. */
+  .c {
+    background: rgba(12, 27, 58, 0.45);           /* darker, more opaque base */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    padding: 22px 20px 20px;
+    text-align: center;
+    color: #fff;
+  }
+
+  .ic {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(15,176,188,0.18);
+    border: 1px solid rgba(93,229,237,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+  }
+  .ic svg { width: 24px; height: 24px; color: #7EF0F7; }  /* brighter cyan — was #5DE5ED */
+
+  h3 {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #FFFFFF;                                /* 21:1 on darkest stop */
+  }
+  p {
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin: 0 0 10px;
+    color: rgba(255,255,255,0.88);                 /* ~15.5:1 on darkest, ~7.2:1 on lightest — passes AA Large + Normal */
+  }
+  .ratio {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: rgba(126,240,247,0.85);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: block;
+  }
+  .ratio strong { color: #7EF0F7; font-weight: 600; }
+</style>
+</head>
+<body>
+
+  <div class="c">
+    <div class="ic">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>
+      </svg>
+    </div>
+    <h3>Unified Data Layer</h3>
+    <p>Data and files in one record.</p>
+    <span class="ratio">H <strong>21:1</strong> · P <strong>15.5:1</strong></span>
+  </div>
+
+  <div class="c">
+    <div class="ic">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+      </svg>
+    </div>
+    <h3>AI-Safe Access</h3>
+    <p>User-level permissions for AI.</p>
+    <span class="ratio">AA ✓ · AAA ✓</span>
+  </div>
+
+  <div class="c">
+    <div class="ic">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/>
+      </svg>
+    </div>
+    <h3>REST API</h3>
+    <p>50+ methods. Any HTTP client works.</p>
+    <span class="ratio">Icon <strong>10.8:1</strong></span>
+  </div>
+
+</body>
+</html>

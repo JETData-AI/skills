@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #F7F8FA;
+    font-family: var(--font-body);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .cell {
+    border-radius: 12px;
+    height: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cell img { height: 44px; width: auto; display: block; }
+
+  /* light — official primary mark on off-white surface */
+  .light {
+    background: #fff;
+    border: 1px solid #E2E5EB;
+  }
+
+  /* dark — white mark on brand gradient (hero treatment) */
+  .dark {
+    background: linear-gradient(135deg, #0FB0BC 0%, #194E95 100%);
+  }
+
+  .tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9AA0AB;
+  }
+  .dark .tag { color: rgba(255,255,255,0.75); }
+</style>
+</head>
+<body>
+  <div class="cell light">
+    <span class="tag">Primary</span>
+    <img src="../logos/JETData Logo.svg" alt="JETData.AI">
+  </div>
+  <div class="cell dark">
+    <span class="tag">On brand gradient</span>
+    <img src="../logos/JETData Logo White.svg" alt="JETData.AI">
+  </div>
+</body>
+</html>

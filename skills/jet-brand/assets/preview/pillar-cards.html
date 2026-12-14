@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px;
+    background: #F7F8FA;
+    font-family: var(--font-body);
+    color: #1A1D26;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #E2E5EB;
+    border-top: 3px solid transparent;
+    border-radius: 16px;
+    padding: 26px 22px 24px;
+  }
+  .c1 { border-top-color: #0FB0BC; }
+  .c2 { border-top-color: #E67E22; }
+  .c3 { border-top-color: #27AE60; }
+
+  /* Standardized icon chip — same size, same radius, same padding for all three.
+     Icon inside is Heroicons outline (the style used throughout JET Website):
+     24×24 viewBox, fill=none, stroke=currentColor, stroke-width 1.75,
+     round caps/joins. Only the chip background + stroke color changes per pillar. */
+  .icon-chip {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .icon-chip svg {
+    width: 26px;
+    height: 26px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .i1 { background: #E6F8FA; color: #0FB0BC; }
+  .i2 { background: #FFF3E0; color: #E67E22; }
+  .i3 { background: #E8F5E9; color: #27AE60; }
+
+  h3 {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  p {
+    font-size: 13px;
+    color: #4A4F5C;
+    line-height: 1.6;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+  <!-- DATABASE -->
+  <div class="card c1">
+    <div class="icon-chip i1">
+      <!-- Heroicons: circle-stack (outline) -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/>
+      </svg>
+    </div>
+    <h3>Database</h3>
+    <p>Records and files together in one place.</p>
+  </div>
+
+  <!-- WORKFLOW -->
+  <div class="card c2">
+    <div class="icon-chip i2">
+      <!-- Heroicons: bolt (outline) -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+      </svg>
+    </div>
+    <h3>Workflow</h3>
+    <p>Connect forms and integrate external apps.</p>
+  </div>
+
+  <!-- API -->
+  <div class="card c3">
+    <div class="icon-chip i3">
+      <!-- Heroicons: code-bracket-square (outline) -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"/>
+      </svg>
+    </div>
+    <h3>API</h3>
+    <p>User-aware REST with role-based access.</p>
+  </div>
+
+</body>
+</html>

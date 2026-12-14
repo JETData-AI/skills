@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: #F7F8FA;
+    color: #1A1D26;
+  }
+
+  /* Navbar — matches JET Website/Mainpage.html navbar-inner */
+  .navbar {
+    background: #fff;
+    border-bottom: 1px solid #ECEEF2;
+    box-shadow: 0 1px 0 rgba(16, 24, 40, 0.02);
+  }
+  .navbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .logo img {
+    height: 30px;
+    width: auto;
+    display: block;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: #4A4F5C;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    transition: color 0.15s ease;
+  }
+  .nav-links a:hover { color: #0FB0BC; }
+  .nav-links a.nav-active { color: #0FB0BC; }
+
+  .nav-dropdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+  }
+  .nav-dropdown .caret {
+    width: 10px;
+    height: 10px;
+    color: #9AA0AB;
+  }
+
+  .nav-cta {
+    background: #194E95;
+    color: #fff !important;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-weight: 600 !important;
+    font-size: 13.5px;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .nav-cta:hover {
+    background: #143E77;
+    color: #fff !important;
+  }
+</style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="logo" href="#" aria-label="JETData.AI">
+        <img src="../logos/JETData Logo.svg" alt="JETData.AI">
+      </a>
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#" class="nav-active">Virtual Lab</a></li>
+        <li><a href="#">Blog</a></li>
+        <li>
+          <span class="nav-dropdown">
+            <a href="#">Partners</a>
+            <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#" class="nav-cta">Contact Us</a></li>
+      </ul>
+    </div>
+  </nav>
+</body>
+</html>

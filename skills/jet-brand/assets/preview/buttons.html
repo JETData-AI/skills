@@ -1,0 +1,242 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  :root {
+    --line: #E2E5EB;
+    --mute: #6B7280;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 24px;
+    background: #F7F8FA;
+    font-family: var(--font-body);
+    color: #1A1D26;
+  }
+
+  /* ─── COLUMN HEADERS ─── */
+  .header {
+    display: grid;
+    grid-template-columns: 140px repeat(4, 1fr);
+    gap: 12px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+  }
+  .header .h {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+  }
+  .header .h:first-child { color: transparent; }
+
+  /* ─── ROW ─── */
+  .row {
+    display: grid;
+    grid-template-columns: 140px repeat(4, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(226,229,235,0.6);
+  }
+  .row:last-child { border-bottom: none; }
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .label .name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1A1D26;
+    line-height: 1.2;
+  }
+  .label .class {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--mute);
+    letter-spacing: 0.01em;
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* ─── BASE ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .3s cubic-bezier(0.34,1.56,0.64,1),
+                box-shadow .3s,
+                background .3s;
+  }
+
+  /* Primary Navy */
+  .btn-primary              { background: #194E95; color: #fff; }
+  .btn-primary.s-hover      { background: #122D5F; transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 28px rgba(25,78,149,0.35); }
+  .btn-primary.s-focus      { box-shadow: 0 0 0 3px rgba(25,78,149,0.35); outline: none; }
+
+  /* Primary Teal (hero/cta) */
+  .btn-teal                 { background: #0FB0BC; color: #fff; box-shadow: 0 0 20px rgba(15,176,188,0.25); }
+  .btn-teal.s-hover         { background: #0D949E; box-shadow: 0 10px 32px rgba(15,176,188,0.45); transform: translateY(-3px) scale(1.02); }
+  .btn-teal.s-focus         { box-shadow: 0 0 0 3px rgba(15,176,188,0.45); }
+
+  /* Ghost */
+  .btn-ghost                { background: rgba(0,0,0,0.04); color: #1A1D26; border: 1px solid var(--line); }
+  .btn-ghost.s-hover        { background: rgba(0,0,0,0.08); border-color: #cfd3dc; transform: translateY(-3px) scale(1.02); }
+  .btn-ghost.s-focus        { box-shadow: 0 0 0 3px rgba(25,78,149,0.25); }
+
+  /* Outline Teal */
+  .btn-outline              { background: transparent; color: #0FB0BC; border: 2px solid #0FB0BC; padding: 8px 20px; }
+  .btn-outline.s-hover      { background: #0FB0BC; color: #fff; transform: translateY(-3px) scale(1.02); }
+  .btn-outline.s-focus      { box-shadow: 0 0 0 3px rgba(15,176,188,0.3); }
+
+  /* Disabled — overrides everything */
+  .btn.s-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* ─── SIZES + ICON ROW ─── */
+  .extras {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .extras-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn.sm  { padding: 7px 14px; font-size: 0.72rem; border-radius: 6px; }
+  .btn.lg  { padding: 13px 28px; font-size: 0.9rem; }
+  .btn.icon-only { padding: 0; width: 34px; height: 34px; }
+
+  .ic {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .divider {
+    width: 1px; height: 20px; background: var(--line); margin: 0 4px;
+  }
+  .tag {
+    font-size: 9.5px;
+    color: #9ca3af;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Column headers -->
+  <div class="header">
+    <div class="h">Variant</div>
+    <div class="h">Default</div>
+    <div class="h">Hover</div>
+    <div class="h">Focus</div>
+    <div class="h">Disabled</div>
+  </div>
+
+  <!-- Primary Navy -->
+  <div class="row">
+    <div class="label">
+      <span class="name">Primary</span>
+      <span class="class">.btn-primary</span>
+    </div>
+    <div class="cell"><a class="btn btn-primary">Contact Us <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="cell"><a class="btn btn-primary s-hover">Contact Us <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="cell"><a class="btn btn-primary s-focus">Contact Us <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="cell"><a class="btn btn-primary s-disabled">Contact Us</a></div>
+  </div>
+
+  <!-- Primary Teal -->
+  <div class="row">
+    <div class="label">
+      <span class="name">Primary · Teal</span>
+      <span class="class">.hero .btn-primary</span>
+    </div>
+    <div class="cell"><a class="btn btn-teal">Explore Lab</a></div>
+    <div class="cell"><a class="btn btn-teal s-hover">Explore Lab</a></div>
+    <div class="cell"><a class="btn btn-teal s-focus">Explore Lab</a></div>
+    <div class="cell"><a class="btn btn-teal s-disabled">Explore Lab</a></div>
+  </div>
+
+  <!-- Ghost -->
+  <div class="row">
+    <div class="label">
+      <span class="name">Ghost</span>
+      <span class="class">.btn-ghost</span>
+    </div>
+    <div class="cell"><a class="btn btn-ghost">Learn More</a></div>
+    <div class="cell"><a class="btn btn-ghost s-hover">Learn More</a></div>
+    <div class="cell"><a class="btn btn-ghost s-focus">Learn More</a></div>
+    <div class="cell"><a class="btn btn-ghost s-disabled">Learn More</a></div>
+  </div>
+
+  <!-- Outline -->
+  <div class="row">
+    <div class="label">
+      <span class="name">Outline</span>
+      <span class="class">.btn-outline</span>
+    </div>
+    <div class="cell"><a class="btn btn-outline">Get Started</a></div>
+    <div class="cell"><a class="btn btn-outline s-hover">Get Started</a></div>
+    <div class="cell"><a class="btn btn-outline s-focus">Get Started</a></div>
+    <div class="cell"><a class="btn btn-outline s-disabled">Get Started</a></div>
+  </div>
+
+  <!-- Sizes + icon -->
+  <div class="extras">
+    <div class="label">
+      <span class="name">Sizes &amp; icon</span>
+      <span class="class">.sm · default · .lg</span>
+    </div>
+    <div class="extras-row">
+      <a class="btn btn-primary sm">Small</a>
+      <a class="btn btn-primary">Default</a>
+      <a class="btn btn-primary lg">Large</a>
+      <div class="divider"></div>
+      <a class="btn btn-primary">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        New record
+      </a>
+      <button class="btn btn-ghost icon-only" aria-label="next">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <span class="tag">icon-only</span>
+    </div>
+  </div>
+
+</body>
+</html>

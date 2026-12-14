@@ -1,0 +1,13 @@
+{
+  "name": "jetdata",
+  "version": "3.3.2",
+  "description": "Skills that teach AI coding agents to build on the JETData.AI data platform: records API, admin setup, automations, custom UI and brand.",
+  "author": {
+    "name": "JETData.AI",
+    "url": "https://jetdata.ai"
+  },
+  "homepage": "https://github.com/JETData-AI/skills",
+  "repository": "https://github.com/JETData-AI/skills",
+  "license": "MIT",
+  "keywords": ["jetdata", "jet", "data-platform", "api", "automation", "skills"]
+}
