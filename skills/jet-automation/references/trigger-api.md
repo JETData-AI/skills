@@ -50,6 +50,7 @@ The answer also carries the position the automation was given: `"trigger_order":
 | `action_schedule` | No | `now`, a date and time, a delay or a `{date_field}`. Checked on save (see **Scheduling** in [how-automations-fire.md](how-automations-fire.md)). |
 | `trigger_order` | No | The position to insert at, a whole number from 1. The automations at that place and after it move down one; a number past the end means last; anything else is refused with `trigger_order must be a whole number from 1.` Left out, the new trigger goes last. |
 | `history_status` | No | `1` = log fires to trigger history (`getTriggerHistoryByForm` shows them); `0` = trigger fires but history not logged. **Set it to `1`.** The trigger fires either way; this controls only whether successful runs are recorded. |
+| `stop_on_failure` | No | Engine extension 7.211.0 or later. When a step fails: `0` (the default) = go on with the next steps; `1` = stop this automation ([how-automations-fire.md](how-automations-fire.md)). Also `true` / `false`. Anything else is refused: `stop_on_failure must be 0 (when a step fails, go on with the next steps) or 1 (when a step fails, stop this automation)`. `updateTrigger` takes it alone or with other fields; `duplicateTrigger`, `copyTriggers`, `exportTriggers` and `importTriggers` carry it. An earlier engine answers `Unknown parameter 'stop_on_failure'`. |
 
 **`action` format rules:**
 - Plain text format, not JSON. Use the assignment syntax (`Field='value'`) shown in the example that follows: the trigger runtime parses this format, not JSON.
@@ -189,7 +190,7 @@ curl -X POST "{host}/api_v3/api.php" \
   ]
 }
 ```
-Rows also carry `is_active` (`"1"` running, `"0"` paused) and `date_update`.
+Rows also carry `is_active` (`"1"` running, `"0"` paused), `date_update` and, from engine extension 7.211.0, `stop_on_failure` (`"0"` or `"1"`); `getTrigger`, `getTriggersByActionType` and `getTriggersByEventType` answer it too.
 
 #### `getTrigger`
 

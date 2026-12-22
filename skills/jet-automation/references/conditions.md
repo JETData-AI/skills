@@ -10,6 +10,13 @@ A boolean expression. True → actions run. Empty → run on every matching even
 spelled `&&` and `||`), and brackets to group them. Operands may be quoted (`'...'`) or bare; quote
 text, leave numbers bare.
 
+**"and" and "or" inside a value.** From engine extension 1.195.0 the words `AND` and `OR` (any case,
+with a space on each side) are logic only outside quotes and outside a `{Field}` name. Inside quotes
+the value is compared as written: `'{Department}'=='Research and Dev'` matches that department and
+`!=` leaves it out. Write a quote that belongs to the value with a backslash: `'Children\'s and Youth'`.
+Before 1.195.0, and in a condition whose quotes do not pair up, every " and " and " or " is logic, also
+inside quotes, so such a value never matches with `==` and always does with `!=`.
+
 **Arithmetic on field values works inside a condition.** `{Qty}*{Price}>100` is evaluated with the
 stored values. Write a numeric field as `(float)'{Field}'` whenever it can be empty or hold text:
 an empty bare `{Field}` leaves a dangling operator and the engine then skips the automation without a
@@ -65,7 +72,7 @@ Conditions evaluate against record field values. Format:
 ```
 
 **Rules:**
-- **Compare on codes, not free text.** Use a field with fixed values, such as `'{Dept_Code}'=='RND'`, and choose values without the words `and` and `or`, which the condition reads as operators
+- **Compare on codes, not free text.** Use a field with fixed values, such as `'{Dept_Code}'=='RND'`. Before engine extension 1.195.0, choose values without the words `and` and `or`
 - `AND` / `OR` and `&&` / `||` both work; brackets group (check deeper nesting with `testTrigger`)
 - Arithmetic on numeric fields works: write them as `(float)'{Qty}'` so an empty value counts as 0
 - Field references in `{curly braces}`, inside single quotes as in the examples (`'{Status}'`)

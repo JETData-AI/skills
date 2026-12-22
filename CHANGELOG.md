@@ -2,6 +2,54 @@
 
 All notable changes to the JETData.AI skills are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.6.0] - 2026-12-22
+
+Adds what changed in the Gen7 engine extension from 1.189.0 to 7.211.0. The extension's numbering went from 1.207.0 to 7.208.0,
+so any 7.x is later than every 1.x.
+
+### Added
+
+- `jet-automation`: `stop_on_failure` stops an automation at its first failed step (engine extension 7.211.0).
+- `jet-automation`: what happens when `{total:<id_subform>:<field>}` cannot be worked out, and rows saved through the
+  static-key API start `onSubformRowChange` (engine extension 1.189.0 and 1.190.0).
+- `jet-api-v3`, `jet-start`, `jet-api-v2`: `getSubformRecords` paging, with `page`, `with_total=1` and response
+  headers that say when the list is cut (engine extension 1.197.0).
+- `jet-api-v3`: a form can ask scripts for a reason before a delete (engine extension 7.209.0).
+
+### Changed
+
+- `jet-automation`: a `sendNotification` step waits like the other waiting steps in an add or update automation
+  (engine extension 1.196.0).
+- `jet-automation`: the words `and` and `or` inside a quoted value of a condition are compared as written (engine
+  extension 1.195.0).
+- `jet-api-v2`: a filter value is compared as a number only in a Number or Currency field and as exact text in every
+  other field (engine extension 1.192.0).
+- `jet-api-v2`: text that holds the word `base64` is stored as text; only a value that starts with a file type and
+  `;base64,` is a file (engine extension 1.191.0).
+- `jet-custom-ui`, `jet-api-v3-admin`, `jet-start`: `getCustomForm` returns the page exactly as stored, the brackets
+  U+3008 and U+3009 included (engine extension 1.193.0).
+- `jet-start`: the version check explains the 7.x numbering and what a server later than 1.186.0 must check.
+- `jet-api-v2`: the fields JET fills itself name the engine extension that fills them (1.147.0).
+- `jet-api-v2`: `deleteRecord` with the main form's key deletes main-form records.
+- `jet-automation`: the scheduling paragraph counts three record steps, as its list does; a total named by form
+  name stores no total.
+
+### Skills
+
+| Skill | Version |
+|---|---|
+| `jet-start` | 2.8.4 |
+| `jet-setup` | 1.13.3 |
+| `jet-faq` | 1.10.2 |
+| `jet-new-app` | 1.12.3 |
+| `jet-api-v3` | 2.10.0 |
+| `jet-api-v2` | 2.9.0 |
+| `jet-api-v3-admin` | 2.8.4 |
+| `jet-automation` | 2.6.0 |
+| `jet-custom-ui` | 2.6.4 |
+| `jet-brand` | 1.11.2 |
+| `jet-ui-quality` | 1.10.3 |
+
 ## [3.5.0] - 2026-12-16
 
 First public release. Written for JET Gen7, up to engine extension 1.186.0.

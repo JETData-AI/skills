@@ -46,7 +46,7 @@ curl "{host}/jetapi.php?method=getRecords&project=myproject&id_form=42&key=YOUR_
 ```
 
 **Notes:**
-- V2 uses `page` (1-indexed). V3 takes `offset` (0-indexed) and also reads `page`.
+- V2 uses `page` (1-indexed). V3 takes `offset` (0-indexed) and also reads `page` (`getSubformRecords` only from engine extension 1.197.0).
 - Always pass an explicit `limit` (a few hundred to a few thousand per page) and paginate with `page=`.
 - **Large forms:** for a form with more than about 10,000 records use V3 `queryRecords` or an export job ([`/jet-api-v3`](../../jet-api-v3/SKILL.md)).
 - Records come back by `ROW_ID` (`order=asc` or `desc`). To sort by another field, sort in your own code or use V3 `queryRecords`.
@@ -83,7 +83,7 @@ curl -X POST "{host}/jetapi.php" \
 **Notes:**
 - Every value is checked before it is written: the field type's value check, the field rules and No duplicates. A refused write stores nothing and answers `"message": "Validation failed"` with `errors` ([gen7-keys-and-checks.md](gen7-keys-and-checks.md)).
 - Audit fields (Created_By, IP_Created, etc.) are set by the server, so leave them out. A record written through V2 shows `API` as its creator ([gen7-keys-and-checks.md](gen7-keys-and-checks.md)).
-- File upload supports `camera`, `camera-low`, `camera-hight`, `signature`, `file` field types. **Send the file as binary multipart, not base64-encoded.** From browser, use `formData.append('field', blob)` with the raw `File` or `Blob`.
+- File upload supports `camera`, `camera-low`, `camera-hight`, `signature`, `file` field types. **Send the file as binary multipart, not base64-encoded.** From browser, use `formData.append('field', blob)` with the raw `File` or `Blob`. Bare base64, with no file type and `;base64,` in front, is stored as text, not as a file ([gen7-keys-and-checks.md](gen7-keys-and-checks.md#a-value-that-holds-the-word-base64)).
 
 **Verify:** `search` with `Name=<your value>` (no `S_` prefix on V2 `search`) and confirm the response includes the new `row_id`. Don't use `Created_By` for verification: a V2 write has no user, so the field does not say who wrote the record.
 
@@ -184,7 +184,7 @@ curl "{host}/jetapi.php?method=search&project=myproject&id_form=42&key=YOUR_FORM
 
 **Rule:** never add the `S_` prefix on `search`: the filter is then ignored and every record comes back. `search` is the opposite of `searchAndDelete` and `searchUpdate`, which require `S_`.
 
-**Match behavior:** the whole value must match, capitals included: `Name=Acme` does not find `Acme Corp`, and `%` is not a wildcard. **Codes that look like numbers are compared as numbers** (`7` also finds `007`, `1` finds `1.0`), so for `searchUpdate` and `searchAndDelete` run `search` first, read the rows, and act on `S_ROW_ID`. A record must match every filter sent. For a partial match use `searchRecords` on V3.
+**Match behavior:** the whole value must match, capitals included: `Name=Acme` does not find `Acme Corp`, and `%` is not a wildcard. From engine extension 1.192.0 only a Number or Currency field is compared as a number and a code in any other field is matched as exact text; an earlier engine matches two values that look like numbers as numbers in any field ([how a filter value is compared](gen7-keys-and-checks.md#how-a-filter-value-is-compared)). Before `searchUpdate` or `searchAndDelete`, run `search` with the same filter and read the rows. A record must match every filter sent. For a partial match use `searchRecords` on V3.
 
 ### `searchUpdate`
 

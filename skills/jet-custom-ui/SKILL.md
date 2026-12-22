@@ -1,11 +1,11 @@
 ---
 name: jet-custom-ui
-description: 'JET-specific mechanics for HTML/JS apps embedded in JETData.AI custom forms. Use when building, deploying, or debugging a custom form UI: someone wants an app that runs inside a JET form, asks how to push HTML to custom_UI, says their JavaScript does not run inside JET, that the back button exits the form, or that the CSS broke after a push. Covers how the Gen7 screens show the page (in a frame, no reload, jetHost, a session of its own, the theme), the auto-injected window.session_key and window.project, the four-part mobile back button, JS delivery, byte-faithful storage, the payload size, and the updateCustomForm push and verify pattern. Load /jet-brand and /jet-ui-quality alongside it: a custom UI renders every field type itself. [v2.6.3 · Gen7]'
+description: 'JET-specific mechanics for HTML/JS apps embedded in JETData.AI custom forms. Use when building, deploying, or debugging a custom form UI: someone wants an app that runs inside a JET form, asks how to push HTML to custom_UI, says their JavaScript does not run inside JET, that the back button exits the form, or that the CSS broke after a push. Covers how the Gen7 screens show the page (in a frame, no reload, jetHost, a session of its own, the theme), the auto-injected window.session_key and window.project, the four-part mobile back button, JS delivery, byte-faithful storage, the payload size, and the updateCustomForm push and verify pattern. Load /jet-brand and /jet-ui-quality alongside it: a custom UI renders every field type itself. [v2.6.4 · Gen7]'
 metadata:
-  version: "2.6.3"
+  version: "2.6.4"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Custom UI: how a custom page runs
 
-> **Skill version 2.6.3** · released 2026-12-16. Where a feature needs a given engine extension version, the text says so.
+> **Skill version 2.6.4** · released 2026-12-22. Where a feature needs a given engine extension version, the text says so.
 
 > **Where the page runs.** In the Gen7 screens a custom page runs inside a frame: it must never reload itself, and it gets a session of its own. In the JET mobile app it opens in the app's WebView. Read [gen7-pages.md](references/gen7-pages.md) before shipping.
 

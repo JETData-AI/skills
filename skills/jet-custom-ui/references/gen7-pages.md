@@ -12,7 +12,8 @@ one is that a page must not reload itself.
 ### What works as usual
 
 - `createCustomForm`, `updateCustomForm`, `getCustomForm`, and `form_type: "custom"` deciding what is
-  shown. Storage is byte-faithful: pages from a few KB up to 12 MB read back identical.
+  shown. Storage is byte-faithful: pages from a few KB up to 12 MB read back identical
+  (before engine extension 1.193.0 the brackets 〈 and 〉 read back as `<` and `>`: [push-and-verify.md](push-and-verify.md)).
   `getCustomForm` answers `{"status": "success", "data": {"id_form": ..., "form_name": ..., "form_type": "custom", "custom_UI": "..."}}`.
 - `window.session_key` and `window.project` are there, and `fetch()` to the API works.
 - Inline `<script>`, `<script src="data:...">`, an external `<script src="https://...">` and an

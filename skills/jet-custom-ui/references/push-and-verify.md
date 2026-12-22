@@ -93,7 +93,8 @@ Run: `./push.sh 42 app.html`
 
 **Verify: two checks, both scriptable.**
 
-1. **Content stored:** `getCustomForm(id_form)` returns the stored HTML. Byte-compare it with your source. If the compare fails, check your client's encoding first; see the note below. Keep your own source file as the master copy: a read shows the characters U+3008 and U+3009 as `<` and `>`.
+1. **Content stored:** `getCustomForm(id_form)` returns the stored HTML. Byte-compare it with your source. If the compare fails, check your client's encoding first; see the note below. Keep your own source file as the master copy.
+   From engine extension 1.193.0 the read is exact, every character included. An earlier engine shows every 〈 (U+3008) as `<` and every 〉 (U+3009) as `>` when reading; the save and the page users see are not affected, so there a byte compare fails on those characters only. Do not save that changed copy back: the `<` and `>` then stay for good, and a word between them may become an unknown tag that hides the word. Write such a bracket as `&#12296;` and `&#12297;` in the page source.
 2. **Form set to render it:** `getForms` reports each form's `form_type`. A deploy is only complete when the target form reads back `form_type: "custom"`: that is the condition under which JET renders `custom_UI` instead of the default record grid. Assert both in your deploy script; a successful `updateCustomForm` alone only proves the HTML was stored.
 
 ```js

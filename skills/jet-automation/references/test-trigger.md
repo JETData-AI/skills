@@ -69,7 +69,7 @@ The automation tested here sits on form 42 "Tickets" with the condition `'{Statu
 |---|---|
 | `condition.met` | The verdict. `evaluated` is the condition with the record's values put in, the same text run history shows. When the condition could not be evaluated, `reason` says why and the verdict is not met, as in the engine |
 | `steps[].would_run` | `true` when the condition is met and the engine would run this step. `false` comes with a `note` (`The condition is not met, so this step would not run.` / `The V3 engine does not run this step type.`) or a `would_do.problem` |
-| `steps[].schedule` | The schedule text, `run_at` (Unix time, `0` = at the save), and whether the step waits (`deferred`): from engine extension 1.86.0 a `sendEmail`, `newRecord`, `updateRecord`, `deleteRecord` or `sendNotification` step can, a `setCurrentEventValues` step cannot |
+| `steps[].schedule` | The schedule text, `run_at` (Unix time, `0` = at the save), and whether the step waits (`deferred`) and how (`note`): from engine extension 1.86.0 a `sendEmail`, `newRecord`, `updateRecord`, `deleteRecord` or `sendNotification` step can, a `setCurrentEventValues` step cannot. A notification that waits its own way ([schedule-and-waiting-steps.md](schedule-and-waiting-steps.md)) reads `Sent by the scheduler at run_at.` |
 | `steps[].would_do` | What the step would do, per type, below. Worked out even when the condition is not met, so one call shows both the verdict and the effect |
 | `stops_later_automations` | `true` when the automation holds a stop step, which keeps the automations after it from running for that save |
 | `written`, `sent`, `queued` | Always `0`: the proof nothing happened |

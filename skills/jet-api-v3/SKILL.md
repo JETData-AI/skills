@@ -1,11 +1,11 @@
 ---
 name: jet-api-v3
-description: 'JETData.AI API V3 reference: session-based, user-aware. Use for record CRUD (create/read/update/delete records), search/filter, sub-records (form + subform), file attachment via file-type fields, resource rooms (multi-file storage per record) in apps where user is logged in. Includes auth flow, curl examples, field prefixes (Search_/Form_/Subform_), field types reference, and error decoding. Also queryRecords and aggregateRecords, the record Trash, long operations as jobs, the file gate, renewSession, and the field rules checked on every save. NOT for anonymous public forms (use jet-api-v2) or form/field configuration (use jet-api-v3-admin). [v2.9.3 · Gen7]'
+description: 'JETData.AI API V3 reference: session-based, user-aware. Use for record CRUD (create/read/update/delete records), search/filter, sub-records (form + subform), file attachment via file-type fields, resource rooms (multi-file storage per record) in apps where user is logged in. Includes auth flow, curl examples, field prefixes (Search_/Form_/Subform_), field types reference, and error decoding. Also queryRecords and aggregateRecords, the record Trash, long operations as jobs, the file gate, renewSession, and the field rules checked on every save. NOT for anonymous public forms (use jet-api-v2) or form/field configuration (use jet-api-v3-admin). [v2.10.0 · Gen7]'
 metadata:
-  version: "2.9.3"
+  version: "2.10.0"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V3: user-aware records
 
-> **Skill version 2.9.3** · released 2026-12-16. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against Gen7 from engine extension **1.51.0** up to **1.186.0**. A behaviour that needs a later extension than 1.51.0 names the version it needs. The method list grows from one extension version to the next: `getApiInfo` tells you what your server has.
+> **Skill version 2.10.0** · released 2026-12-22. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against Gen7 from engine extension **1.51.0** up to **1.186.0**. A behaviour that needs a later extension than 1.51.0 names the version it needs. The method list grows from one extension version to the next: `getApiInfo` tells you what your server has.
 
 V3 is for apps where users authenticate and operations are scoped by permission/owner. Session-based. Every call needs `session_key`.
 
@@ -56,8 +56,9 @@ These keep each write where you meant it.
 - **`createSubformRecord` must name exactly one owning record**: `id_record`, or a `Form_<field>`
   filter that matches one.
 - **`getSubformRecords` answers a bare JSON array** (the owning records, each with its
-  `subform_records`), `[]` when no owning record matches. Only an error is an object with `status`: check for an
-  array before reading it.
+  `subform_records`), `[]` when no owning record matches: 100 owning records by default, at most 1000 with
+  `limit`. An error is an object, and so is the answer to `with_total=1`, which says whether the list was
+  cut (engine extension 1.197.0 or later): check for an array before reading it.
 - **Rooms take the new parameter names**: `id_resource_room`, `id_discussion`.
 - **Discovery methods need an admin session** (`getFormsList`, `getFieldMappings`, the trigger
   lists). A regular user reads forms with `getForms` and fields with `getFieldsForView`.
@@ -257,6 +258,7 @@ curl -X POST "{host}/api_v3/api.php" \
 |-------|-------|-----|
 | *The save succeeds with `warnings` such as `ignored: not a field you can change on this form`* | The key sent did not match a `field_name` you may change. Matching is case-sensitive and a trailing space breaks it | Send the exact `field_name` from `getFieldsForView` (or `getFieldMappings` with an admin session), not the `field_label`; strip trailing whitespace from payload keys; read the record back to confirm |
 | `"Validation failed"` with `errors` | A field rule refused the save (Required, No duplicates, Maximum length, a format, a Locked field) | Read `errors`: each names the field and the rule. Fix the value and save again |
+| A delete refused with `"code":"reason_required"` | The form asks scripts for a reason (engine extension 7.209.0 or later) | Send `reason`, 1 to 200 characters ([gen7-records.md](references/gen7-records.md)) |
 | `"Invalid session key"` / `"Session timeout"` / `"Session has been revoked"` | The key is past its two hours, was replaced by `renewSession`, or the user signed out | Renew with `renewSession` before the two hours are up; otherwise authenticate again, update `session_key`, retry |
 | `"Invalid credentials"` on authenticate | Wrong username or password; before engine extension 1.182.0 also a username in other capitals | Check the password, and on an older engine enter the username exactly as created |
 | `"Form not found"` | Wrong `id_form` | Use `getForms` to find the correct ID. Every not-found answer also carries `"code":"not_found"` |

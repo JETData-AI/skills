@@ -1,11 +1,11 @@
 ---
 name: jet-api-v2
-description: 'JETData.AI API V2 reference: anonymous public access via static API key (no user login). Use for public forms (contact forms, surveys, embeds). Covers the 13 record methods (CRUD, search, sub-records), static key auth, field prefixes, and curl examples. NOT for user-aware data (use jet-api-v3) or form configuration (use jet-api-v3-admin). A form answers only with its own key, a key can be limited to some rights and an end date, and every write is validated like a V3 write. [v2.8.3 · Gen7]'
+description: 'JETData.AI API V2 reference: anonymous public access via static API key (no user login). Use for public forms (contact forms, surveys, embeds). Covers the 13 record methods (CRUD, search, sub-records), static key auth, field prefixes, and curl examples. NOT for user-aware data (use jet-api-v3) or form configuration (use jet-api-v3-admin). A form answers only with its own key, a key can be limited to some rights and an end date, and every write is validated like a V3 write. [v2.9.0 · Gen7]'
 metadata:
-  version: "2.8.3"
+  version: "2.9.0"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v2"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V2: anonymous public access
 
-> **Skill version 2.8.3** · released 2026-12-16. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Without a session, ask the user which JET generation the server runs. Checked against a Gen7 server up to engine extension 1.186.0. Features that need a given engine version name it. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.9.0** · released 2026-12-22. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Without a session, ask the user which JET generation the server runs. Checked against a Gen7 server up to engine extension 1.186.0. Features that need a given engine version name it. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 V2 is for forms that don't require user login. Static API key per form. Most common use: public contact forms, public surveys, embedded forms on marketing sites.
 
@@ -113,7 +113,7 @@ V2 prefixes differ from V3. Follow this table exactly:
 **Prefix rules to follow on every call:**
 
 - **`search` takes no prefix.** It is the opposite of V3, and an `S_` prefix makes the filter ignored.
-- **`searchAndDelete` and `searchUpdate` always take `S_` filters, and every `S_` name must be a real field of the form or `ROW_ID`.** The server refuses a call with no `S_` filter or a misspelt one and changes nothing (engine extension 1.120.0 or later). The filters you do send decide what is deleted or changed: a filter that every record matches deletes or changes every record. Run `search` with the same filters first, check the rows, and narrow with `S_ROW_ID` when you mean one record. Codes that look like numbers are compared as numbers (`S_Code=7` also matches `007`): find the row with `search`, check its value, and act on its `S_ROW_ID`.
+- **`searchAndDelete` and `searchUpdate` always take `S_` filters, and every `S_` name must be a real field of the form or `ROW_ID`.** The server refuses a call with no `S_` filter or a misspelt one and changes nothing (engine extension 1.120.0 or later). The filters you do send decide what is deleted or changed: a filter that every record matches deletes or changes every record. Run `search` with the same filters first, check the rows, and narrow with `S_ROW_ID` when you mean one record. From engine extension 1.192.0 a code is matched as exact text; before, `S_Code=7` also matches `007` ([gen7-keys-and-checks.md](references/gen7-keys-and-checks.md)).
 
 ### Encoding
 
@@ -163,7 +163,7 @@ Every V2 call that writes values runs the same checks as the session API, before
 
 **V2-specific notes:**
 - Audit fields (`Created_By`, `Last_Updated_by`, `IP_Created`, etc.) are set by the server, as on V3. V2 has no user, so `Created_By` reads `API` ([gen7-keys-and-checks.md](references/gen7-keys-and-checks.md)).
-- **Send text that may contain the word `base64` through V3, and read it back.** V2 reads such a value as an encoded file. On a public V2 form, check free-text fields for that word before sending.
+- **Text that holds the word `base64` is stored as text** from engine extension 1.191.0. An earlier engine reads it as an encoded file and loses the text: there, send it through V3 ([gen7-keys-and-checks.md](references/gen7-keys-and-checks.md)).
 - File upload via multipart works for `file`, `camera`, `camera-low`, `camera-hight`, `signature` fields.
 - V2 does not fill `owner`, because a key is not a person. For records that belong to a person, write through V3. On a group-owned form, the page sends the reviewing group as a fixed value, never from a field the visitor fills.
 - A link to an uploaded file inside a record opens only for a signed-in user who may read a record that holds the file. A V2 caller has no session, so it cannot fetch a file by its link: use a session and `downloadFile` ([`/jet-api-v3`](../jet-api-v3/SKILL.md), the file gate).

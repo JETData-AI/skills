@@ -1,11 +1,11 @@
 ---
 name: jet-start
-description: 'Entry point and decision tree for JETData.AI skills. Use when user first asks anything JET-related and you need to pick which API path (V2, V3, Admin) and which specialized skill to load. Provides decision tree, skill index, common workflow chains, and cross-cutting conventions in one page. Load this first if unsure which skill applies. [v2.8.3 · Gen7]'
+description: 'Entry point and decision tree for JETData.AI skills. Use when user first asks anything JET-related and you need to pick which API path (V2, V3, Admin) and which specialized skill to load. Provides decision tree, skill index, common workflow chains, and cross-cutting conventions in one page. Load this first if unsure which skill applies. [v2.8.4 · Gen7]'
 metadata:
-  version: "2.8.3"
+  version: "2.8.4"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v2 + v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Start: which API and which skill?
 
-> **Skill version 2.8.3** · released 2026-12-16. Checked against **Gen7** up to engine extension 1.186.0. Read the server's engine extension version before relying on a detail tied to one: see Version check below.
+> **Skill version 2.8.4** · released 2026-12-22. Checked against **Gen7** up to engine extension 1.186.0. Read the server's engine extension version before relying on a detail tied to one: see Version check below.
 
 This skill is the navigation hub. Use it to pick the right API path and the right specialized skill for the task at hand.
 
@@ -35,7 +35,8 @@ POST {host}/api_v3/api.php      method=getApiInfo      project={project}      se
 
 The answer carries `api_version`, `ext_version` (the engine extension version) and the method lists
 `core_methods` and `ext_methods`. Go by `ext_version`: `api_version` and `{host}/version.txt` are not a
-dependable guide to what the server can do. Without a session, `getApiInfo` answers
+dependable guide to what the server can do. **The extension's numbering went from 1.207.0 to 7.208.0**, so any
+7.x is later than every 1.x these skills name; from 7.208.0 `api_version` answers `7.0.0`. Without a session, `getApiInfo` answers
 `"Session key is required"`.
 
 The extension gains methods between builds, so read `ext_methods` rather than trusting a skill's list.
@@ -59,7 +60,7 @@ page in a frame, where it must never reload itself and gets a session of its own
 |---|---|
 | `ext_version` 1.186.0 | Apply the skills as written |
 | Earlier than 1.186.0 | Apply them, but check `ext_methods` before relying on a method or a rule that names a later engine extension version |
-| Later than 1.186.0 | Apply them, but treat each "verified" behaviour as likely, not certain: read back after the first write of each kind, and check whether a newer version of these skills exists |
+| Later than 1.186.0 (every 7.x is) | Apply them, except a rule that names a version later than your server's: that one is not there yet. Treat each "verified" behaviour as likely, not certain: read back after the first write of each kind, and check whether a newer version of these skills exists |
 | A success answer without `ext_version`, or the error `Invalid or missing method parameter` | Not a Gen7 server: stop and tell the user. Do not write or delete anything with these skills |
 | No answer at all | Check the host and the session first; do not write until `getApiInfo` answers |
 
@@ -70,16 +71,16 @@ carry no API behaviour that depends on a build.
 
 | Skill | Version | Verified on |
 |---|---|---|
-| jet-start | 2.8.3 | Gen7 (ext 1.186.0) |
+| jet-start | 2.8.4 | Gen7 (ext 1.186.0) |
 | jet-setup | 1.13.3 | Gen7 (ext 1.186.0) |
-| jet-api-v3 | 2.9.3 | Gen7 (ext 1.186.0) |
-| jet-api-v2 | 2.8.3 | Gen7 (ext 1.186.0) |
-| jet-custom-ui | 2.6.3 | Gen7 (ext 1.48.0 or later) |
+| jet-api-v3 | 2.10.0 | Gen7 (ext 1.186.0) |
+| jet-api-v2 | 2.9.0 | Gen7 (ext 1.186.0) |
+| jet-custom-ui | 2.6.4 | Gen7 (ext 1.48.0 or later) |
 | jet-faq | 1.10.2 | Gen7 |
 | jet-ui-quality | 1.10.3 | Gen7 |
 | jet-brand | 1.11.2 | Gen7 |
-| jet-api-v3-admin | 2.8.3 | Gen7 (ext 1.186.0) |
-| jet-automation | 2.5.3 | Gen7 (ext 1.186.0) |
+| jet-api-v3-admin | 2.8.4 | Gen7 (ext 1.186.0) |
+| jet-automation | 2.6.0 | Gen7 (ext 1.186.0) |
 | jet-new-app | 1.12.3 | Gen7 (ext 1.186.0) |
 
 All eleven skills are installed together, so every link between them resolves.
@@ -186,7 +187,7 @@ System columns like `id_row` cannot be used with prefixes. To find by ID, use `g
 ### Response shapes to remember
 
 - Most read responses: `{status, data}` or `{status, <resource>}` wrapper
-- `getSubformRecords`: returns a raw array (no `{status, data}` wrapper). Parse accordingly.
+- `getSubformRecords`: returns a raw array (no `{status, data}` wrapper), or an object when you send `with_total=1` (engine extension 1.197.0 or later). Parse accordingly.
 
 ### Auth lifecycle
 

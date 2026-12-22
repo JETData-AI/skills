@@ -78,7 +78,8 @@ Same records, same forms, two separate contracts. Carrying a habit from one to t
 
 > **Page V3 reads with `offset` or with `page`, not both.** `offset` is 0-indexed and `page` is 1-indexed:
 > with `limit=2`, `page=3` returns the same window as `offset=4`. When both are sent `page` is used, so
-> `page=3&offset=0` returns the `page=3` window.
+> `page=3&offset=0` returns the `page=3` window. `getSubformRecords` reads `page` only from engine
+> extension 1.197.0: before that, page it with `offset`.
 
 ### Verify after every write
 
@@ -95,7 +96,7 @@ Same records, same forms, two separate contracts. Carrying a habit from one to t
 | `createForm` | `getFormInfo(id_form)` returns metadata; `getFieldMappings` lists system fields you added |
 | `createFieldMapping` | `getFieldMappings(id_form)` includes the field with correct `field_type` and populated `field_label` |
 | `createTrigger` | `getTriggers(id_form)` includes it; dry-run it with `testTrigger` first; fire test → `getTriggerHistoryByForm` shows execution (requires `history_status=1`) |
-| `createCustomForm` / `updateCustomForm` | `getCustomForm(id_form)` byte-compare with source: expect an exact match; a diff of one byte per line means your client encoded the newlines |
+| `createCustomForm` / `updateCustomForm` | `getCustomForm(id_form)` byte-compare with source: expect an exact match; a diff of one byte per line means your client encoded the newlines, and before engine extension 1.193.0 the brackets 〈 〉 (U+3008, U+3009) read back as `<` `>` |
 | File upload | Response includes the file URL → open it as a signed-in user who may read the record and expect 200 (uploaded files are behind the file gate; see [`/jet-api-v3`](../../jet-api-v3/SKILL.md)) |
 
 Each per-method skill also includes a `**Verify:**` block under each example. When generating code, include the verify call; don't fire and forget.

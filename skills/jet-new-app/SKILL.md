@@ -4,8 +4,8 @@ description: 'Guided app creation on JETData.AI. Takes you from "I need to track
 metadata:
   version: "1.12.3"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v3 admin"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET New App: from idea to running app
 
-> **Skill version 1.12.3** · released 2026-12-16. Checked against **Gen7** up to engine extension 1.186.0. To read the server's engine extension version, see [`/jet-start`](../jet-start/SKILL.md) → Version check.
+> **Skill version 1.12.3** · released 2026-12-22. Checked against **Gen7** up to engine extension 1.186.0. To read the server's engine extension version, see [`/jet-start`](../jet-start/SKILL.md) → Version check.
 
 This skill turns a described app into a built one. It owns two things: **the interview** and **the archetypes**: which fields an app of a given shape needs, and why.
 

@@ -149,7 +149,7 @@ a `P_` name that is not a field of the parent form.
 
 ### `searchAndDeleteChildRecords`
 
-**Use this to delete child (sub-record) rows**: it is the method for removing sub-records (`deleteRecord` deletes parent-form records only). Bulk-delete the child rows matching a filter, scoped to one parent.
+**Use this to delete child (sub-record) rows**: it is the method for removing sub-records (`deleteRecord` with the main form's key deletes main-form records). Bulk-delete the child rows matching a filter, scoped to one parent.
 
 ```bash
 curl "{host}/jetapi.php?method=searchAndDeleteChildRecords&project=myproject&id_form=10&child_form_id=11&key=YOUR_FORM_KEY&P_ROW_ID=1&C_Status=Cancelled"

@@ -119,6 +119,7 @@ curl -X POST "{host}/api_v3/api.php" \
 |---|---|
 | `run => ` | The condition was met and the step ran and worked |
 | `failed => <action> (<why>)` | The condition was met and the step failed: a request answered with HTTP 400 or more or not at all, a refused `deleteRecord`, a refused or failed `deleteAllRecords`, an error inside the step |
+| `failed => Step <N> (not run: step <M> failed, and this automation stops when a step fails)` | The automation has `stop_on_failure=1` (engine extension 7.211.0 or later) and step M failed, so step N did not run. Counted in `failed_executions` |
 | neither | The condition was not met; the row shows the condition with the values put in |
 
 A failed row is written **even when the automation keeps no history** (`history_status=0`), so a failure is never silent. For example, a GET to a missing page logs `failed => https://jet.your-company.example/missing.php?rec=4 (the request was answered with HTTP 404)`, and a request to a dead address logs `failed => ... (no answer ...)`, with history off too. Two more reasons: a record another save held for more than 10 seconds (engine extension 1.175.0, with "Automations start other automations" on) and a Link to a record value that names no record of the linked form (1.172.0).

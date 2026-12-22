@@ -10,7 +10,7 @@ A subform has its own `id_form` and stores rows that link back to a record in it
 
 ### `getSubformRecords`
 
-Returns form records with their linked subform records nested under `subform_records`. The answer is a bare JSON array, not wrapped in `{status, data}`. Without `limit` it holds the first 100 owning records: send `limit`, or filter on one owning record.
+Returns form records with their linked subform records nested under `subform_records`. The answer is a bare JSON array, not wrapped in `{status, data}`, unless you ask for `with_total=1` (below). Without `limit` it holds the first 100 owning records.
 
 ```bash
 curl -X POST "{host}/api_v3/api.php" \
@@ -38,9 +38,19 @@ curl -X POST "{host}/api_v3/api.php" \
 ```
 
 **Notes:**
-- The top level is a bare array, not the `{status, data}` wrapper most reads use, and `[]` when no owning record matches. An owning record whose rows a `Subform_` filter all leaves out still comes back, with an empty `subform_records`. Only an error is an object, such as `{"status":"error","message":"No access to subform"}`. Check for an array before reading it.
+- The top level is a bare array, not the `{status, data}` wrapper most reads use, and `[]` when no owning record matches. An owning record whose rows a `Subform_` filter all leaves out still comes back, with an empty `subform_records`. An object is an error, such as `{"status":"error","message":"No access to subform"}`, or the answer to `with_total=1`. Check for an array before reading it.
+- **Paging counts the owning records, never the rows.** One call answers at most `limit` owning records, by `id_row`: 100 by default, at most 1000 (a larger limit is read as 1000). Each comes with all its subform rows. Read on with `offset` (0, 100, 200 ...) or, from engine extension 1.197.0, `page` (1, 2, 3 ...; `page` wins over `offset`). An earlier engine does not read `page`: `page=2` answers the first records again.
+- **Know when the list is cut (engine extension 1.197.0 or later).** `with_total=1` answers an object like `getRecords`: `{"status":"success","data":[...],"count":100,"total":131,"limit":100,"offset":0,"truncated":true,"next_offset":100}`. `next_offset` is `null` on the last page, and `warning` is there when the limit was read as 1000. `total` counts only the owning records you may see, with the same `Form_` filters. With or without `with_total`, the response headers say the same: `X-JET-Total`, `X-JET-Truncated` (`true` / `false`) and `X-JET-Next-Offset` (only when cut). On an earlier engine nothing says so: pass `limit=1000` and read on with `offset` until a page comes back shorter than the limit.
 - Use `Form_<field>` to narrow which form records are returned. Use `Subform_<field>` to narrow which subform rows appear nested under each. Two or more of these filters combine (a record must match all of them) from engine extension 1.174.0; a name that is not a field you can see is refused from 1.175.0.
 - For single-row lookup by id, use plain `getRecord(id_form=<id_form-of-subform>, id_row=N)` against the subform's `id_form`.
+
+The second page, with the total (engine extension 1.197.0 or later):
+
+```bash
+curl -X POST "{host}/api_v3/api.php" \
+  -F "method=getSubformRecords" -F "project=myproject" -F "session_key=$SK" \
+  -F "id_form=10" -F "id_subform=11" -F "with_total=1" -F "limit=100" -F "page=2"
+```
 
 ### `createSubformRecord`
 

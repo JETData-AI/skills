@@ -99,7 +99,7 @@ nobody, so it gets the default there too. A default that no longer passes the fi
 and the success answer names it under `warnings` with `"code": "default_skipped"`. Calls that change a record
 fill nothing.
 
-**The fields JET fills itself.** The server sets Created by, Last updated by, the created and updated
+**The fields JET fills itself (engine extension 1.147.0 or later).** The server sets Created by, Last updated by, the created and updated
 times, IP and Location, an Auto number and a Unique code. Leave them out: a value sent for one is not
 used and is named under `warnings` (in a batch, with the record's `position`):
 
@@ -112,6 +112,18 @@ A Unique code reads `ignored: a unique code is made by JET when the record is cr
 JET then fills these fields as the session API does: a new record gets Created by `API`, the created times
 from the server clock, IP when created from the connection and Location when created empty; a change
 fills the updated fields the same way and keeps the created ones.
+
+## A value that holds the word base64
+
+From engine extension 1.191.0, a V2 write stores a value as a file only when it starts with a file type
+(`image/png`, or `data:image/png`), then any `;name=value` parts, then `;base64,` and the content, with no space
+before `;base64,`. Any other text is stored as it was sent, `data:image/jpeg,base64,...` (a comma in place of
+the `;`) included. The 10 MB size check reads values by the same rule.
+
+An earlier engine takes any value with the word `base64` after its first character for a file, whatever the
+field's type: the text is replaced by a link to an empty file and the answer is still success. There, send
+such text through V3, and on a public V2 form check free-text fields for that word before sending. To send a file, use binary multipart ([records.md](records.md)); a
+`data:<type>;base64,` value is the second choice.
 
 ## Search filters must be real fields
 
@@ -140,6 +152,20 @@ nothing is found and nothing is changed:
 
 The rule stops a missing or misspelt filter. It cannot stop a real filter that matches more records
 than you meant: count with `search` first, and narrow with `S_ROW_ID` when you mean one record.
+
+## How a filter value is compared
+
+From engine extension 1.192.0, every V2 filter that picks records by a value (in `search`, `getRecords`
+and the sub-record methods too; the `S_`, `P_` and `C_` filters and `parent_field`) is compared:
+
+- in a **Number** or **Currency** field (field types `number`, `numeric`, `currency`) as a number:
+  `Qty=7` finds 7, 7.0 and 007 alike;
+- in **every other field** as exact text: `Code=7` finds only 7, not 007, 7.0 or 7e0. Capitals count, and
+  spaces around the value are ignored. An Auto number is text too: `No=12` finds number 12, `No=012` nothing.
+
+`S_ROW_ID` and `P_ROW_ID` are not affected. On an earlier engine two values that both look like numbers match as
+numbers in any field, so `searchAndDelete` with `S_Code=7` also deletes the record whose Code is 007: there,
+read the records with `search` first and act on `S_ROW_ID`.
 
 ## A delete goes to Deleted records
 

@@ -100,6 +100,22 @@ A record in the Trash is invisible to every read (`getRecord` answers `"Record n
 and `restoreRecords` puts it back with its subform rows. On an earlier engine
 call `deleteRecords`, even for one id, when a user might want the record back.
 
+**A form can ask scripts for a reason** (engine extension 7.209.0 or later). `getFormSettings` answers
+`ask_delete_reason` (the person is asked in JET) and `api_delete_reason` ("Scripts and custom pages must give a
+reason too"), both `yes` or `no`. With both `yes`, `deleteRecord`, `deleteRecords`, `searchAndDeleteRecords`,
+`searchAndDeleteSubformRecords` (the subform's settings count) and `startJob` `kind=bulk` `op=delete` need
+`reason`: 1 to 200 characters, not only spaces, and none of `<`, `>`, `"`, `` ` `` or `\`. Without one the call
+is refused and nothing is deleted:
+
+```json
+{"status":"error","message":"Form 42 asks for a reason before a record is deleted. Send it as reason (1 to 200 characters). Nothing was deleted","code":"reason_required"}
+```
+
+A new form starts with both off; switching `ask_delete_reason` on with `updateFormSettings` also starts
+`api_delete_reason` on unless the call sends it. All five calls keep the reason in Deleted records and the
+history on every form, so send one whenever you have it. A delete step of an automation needs none, nor do
+the subform rows that go with their record.
+
 ### Long operations as jobs
 
 A count, an export or a bulk change on a very large form is a **job**: the server works in slices of

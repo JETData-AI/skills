@@ -4,8 +4,8 @@ description: 'Build-quality rules for any JET interface: buttons, forms, dashboa
 metadata:
   version: "1.10.3"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "none"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET UI Quality: is it built well enough to ship?
 
-> **Skill version 1.10.3** · released 2026-12-16. No API calls depend on this skill.
+> **Skill version 1.10.3** · released 2026-12-22. No API calls depend on this skill.
 
 Production-grade interfaces. Every rule here is checkable. If a rule is not
 checkable, it does not belong in this file.

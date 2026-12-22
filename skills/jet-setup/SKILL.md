@@ -4,8 +4,8 @@ description: 'First-time JETData.AI environment setup. Captures host, project, a
 metadata:
   version: "1.13.3"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Setup
 
-> **Skill version 1.13.3** · released 2026-12-16. Checked against **Gen7** up to engine extension 1.186.0. To read the server's engine extension version, see [`/jet-start`](../jet-start/SKILL.md) → Version check.
+> **Skill version 1.13.3** · released 2026-12-22. Checked against **Gen7** up to engine extension 1.186.0. To read the server's engine extension version, see [`/jet-start`](../jet-start/SKILL.md) → Version check.
 
 Capture JETData.AI config into project-local `.env` and verify it. Use judgment about phrasing and order: the goal is a working `.env` and a successful auth, not a fixed script.
 

@@ -46,9 +46,18 @@ curl -s -X POST "{host}/api_v3/api.php" \
 ### Steps that wait for their schedule
 
 In an automation that starts on `add`, `update` or `add/update`, the steps `newRecord`,
-`updateRecord`, `deleteRecord` and `sendEmail` wait for their `action_schedule` (a `{Field}`
-holding a date, a date and time, or a delay such as `+2 days`) instead of running at the save.
-`sendNotification` keeps its own way of waiting.
+`updateRecord`, `deleteRecord`, `sendEmail` and, from engine extension 1.196.0, `sendNotification`
+wait for their `action_schedule` (a `{Field}` holding a date, a date and time, or a delay such as
+`+2 days`) instead of running at the save.
+
+On any other event (`delete`, `onMemoChange` and so on) a `sendNotification` waits its own way: the
+message is stored when the automation runs and sent at its time without reading the record again.
+An admin lists and cancels it with `getScheduledJobs` and `cancelScheduledJob`. Before 1.196.0 a
+notification waits that way on every event: each save that meets the condition adds one more, a date
+moved or emptied still sends at the old time, and deleting the record or switching the automation
+off does not stop it.
+
+For the steps that wait for their schedule:
 
 - **When the time comes the step is checked again, not replayed.** The record is read again, the
   time is read again when the schedule names a field (a date moved later makes it wait again, a
@@ -60,4 +69,8 @@ holding a date, a date and time, or a delay such as `+2 days`) instead of runnin
   **held** and runs, checked again, once both are back.
 - The step runs as the person whose save queued it. If that person is gone, it is not run and its
   result says why.
+- A notification of an add or update automation that was already waiting the old way when the server
+  moved to 1.196.0 is removed the next time its record is saved, so it is not sent twice.
+- A stored `R>` in front of a notification's schedule (replace a message already waiting
+  for the same record) is ignored on every event.
 - `getRecordWaitingSteps` lists what is waiting on a record and `cancelWaitingStep` ends one.

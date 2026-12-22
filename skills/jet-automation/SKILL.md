@@ -1,11 +1,11 @@
 ---
 name: jet-automation
-description: 'JETData.AI automations, called triggers in the API and Automations in the JET UI. Covers the configuration language (event types, the condition grammar with ischanged, toTime and {Field} references, the action types and their payloads: setCurrentEventValues, newRecord, updateRecord, deleteRecord, sendEmail, httpRequest, scheduling) and the management API (createTrigger, getTriggers, updateTrigger, deleteTrigger, history, import and export). Also testTrigger (a dry run that writes and sends nothing), automations On a schedule, and steps that wait. Use when authoring, debugging or testing what an automation DOES. NOT for record CRUD (use jet-api-v3 or jet-api-v2) or form and field setup (use jet-api-v3-admin). [v2.5.3 · Gen7]'
+description: 'JETData.AI automations, called triggers in the API and Automations in the JET UI. Covers the configuration language (event types, the condition grammar with ischanged, toTime and {Field} references, the action types and their payloads: setCurrentEventValues, newRecord, updateRecord, deleteRecord, sendEmail, httpRequest, scheduling) and the management API (createTrigger, getTriggers, updateTrigger, deleteTrigger, history, import and export). Also testTrigger (a dry run that writes and sends nothing), automations On a schedule, and steps that wait. Use when authoring, debugging or testing what an automation DOES. NOT for record CRUD (use jet-api-v3 or jet-api-v2) or form and field setup (use jet-api-v3-admin). [v2.6.0 · Gen7]'
 metadata:
-  version: "2.5.3"
+  version: "2.6.0"
   package: "jetdata"
-  package_version: "3.5.0"
-  released: "2026-12-16"
+  package_version: "3.6.0"
+  released: "2026-12-22"
   jet_api: "v3 admin"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Automation (Triggers): configuration language and API
 
-> **Skill version 2.5.3** · released 2026-12-16. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Features that need a given engine extension version name it. On any other version run the version check in `/jet-start` before relying on version-specific behaviour.
+> **Skill version 2.6.0** · released 2026-12-22. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Features that need a given engine extension version name it. On any other version run the version check in `/jet-start` before relying on version-specific behaviour.
 
 A **trigger** (called an **Automation** in the JET UI) runs one or more actions automatically when a record event occurs on a form, or at a set time. This skill is the single home for automations: it documents both the **content** of a trigger (what you write into its fields) and the **API** to create, read, update, delete and test the trigger rows themselves. The configuration language comes first; the API is in [trigger-api.md](references/trigger-api.md) and [trigger-helpers.md](references/trigger-helpers.md).
 
@@ -80,6 +80,7 @@ The automation methods are engine-extension methods on the usual endpoint. `getA
 | `action_schedule` | When a step runs (default: immediately / `now`). See **Scheduling** ([how-automations-fire.md](references/how-automations-fire.md)). |
 | `trigger_order` | Execution order when several triggers match the same form+event. |
 | `history_status` | `1` = every run is logged to run history. Set it to `1`. |
+| `stop_on_failure` | Engine extension 7.211.0 or later: `1` = when a step fails, the steps after it do not run; `0` (the default) = they still run. |
 | `is_active` | `1` = running, `0` = paused (set with `enableTrigger`). |
 
 ## Template variables
@@ -93,7 +94,7 @@ Used in both `conditions` and `action` payloads; substituted at fire time from t
 | `{id_record}` | The record id (`id_row`) of the triggering record. |
 | `{parent_id_record}` | On a subform's automation: the `id_row` of the owning record (engine extension 1.185.0 or later). |
 | `{recordURL}` | A link that opens the record in the JET screens, for an email or a message. |
-| `{total:<id_subform>:<field>}` | The sum of that field over the record's rows in the subform (engine extension 1.185.0 or later). Name the subform by its id: with a form name the text is stored as it stands. Example: `Grand_Total={total:43:Amount}` |
+| `{total:<id_subform>:<field>}` | On the main form's automation: the sum of that number field over the record's rows in the subform (engine extension 1.185.0 or later). Name the subform by its id: a form name is not read, and no total is stored. Example: `Grand_Total={total:43:Amount}`. When it cannot be worked out: [how-automations-fire.md](references/how-automations-fire.md) |
 | `{siteusername}` | The username of the person whose save started the automation. Empty for a share-link submit. |
 | `{siteusergroups}` | Engine extension 1.168.0 or later: that person's permission groups, names joined by commas. See [conditions.md](references/conditions.md). |
 
