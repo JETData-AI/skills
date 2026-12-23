@@ -4,8 +4,8 @@ description: 'Apply JETData.AI brand consistently to UI, prototypes, custom form
 metadata:
   version: "1.11.2"
   package: "jetdata"
-  package_version: "3.6.0"
-  released: "2026-12-22"
+  package_version: "3.6.1"
+  released: "2026-12-23"
   jet_api: "none"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Brand: color, type, icons, components
 
-> **Skill version 1.11.2** · released 2026-12-22. The dark theme follows the token file of the Gen7 screens. No API calls depend on this skill.
+> **Skill version 1.11.2** · released 2026-12-23. The dark theme follows the token file of the Gen7 screens. No API calls depend on this skill.
 
 Brand assets and rules for JETData.AI app UIs. Apply these tokens whenever you build HTML/CSS, custom forms, marketing pages, dashboards, or any visual artifact for a JET app.
 

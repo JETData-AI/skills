@@ -1,11 +1,11 @@
 ---
 name: jet-start
-description: 'Entry point and decision tree for JETData.AI skills. Use when user first asks anything JET-related and you need to pick which API path (V2, V3, Admin) and which specialized skill to load. Provides decision tree, skill index, common workflow chains, and cross-cutting conventions in one page. Load this first if unsure which skill applies. [v2.8.4 · Gen7]'
+description: 'Entry point and decision tree for JETData.AI skills. Use when user first asks anything JET-related and you need to pick which API path (V2, V3, Admin) and which specialized skill to load. Provides decision tree, skill index, common workflow chains, and cross-cutting conventions in one page. Load this first if unsure which skill applies. [v2.8.5 · Gen7]'
 metadata:
-  version: "2.8.4"
+  version: "2.8.5"
   package: "jetdata"
-  package_version: "3.6.0"
-  released: "2026-12-22"
+  package_version: "3.6.1"
+  released: "2026-12-23"
   jet_api: "v2 + v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Start: which API and which skill?
 
-> **Skill version 2.8.4** · released 2026-12-22. Checked against **Gen7** up to engine extension 1.186.0. Read the server's engine extension version before relying on a detail tied to one: see Version check below.
+> **Skill version 2.8.5** · released 2026-12-23. Checked against **Gen7** up to engine extension 1.186.0. Read the server's engine extension version before relying on a detail tied to one: see Version check below.
 
 This skill is the navigation hub. Use it to pick the right API path and the right specialized skill for the task at hand.
 
@@ -58,7 +58,7 @@ page in a frame, where it must never reload itself and gets a session of its own
 
 | Server | What to do |
 |---|---|
-| `ext_version` 1.186.0 | Apply the skills as written |
+| `ext_version` 1.186.0 | Apply them, except a rule that names a later engine extension version: that one is not there yet |
 | Earlier than 1.186.0 | Apply them, but check `ext_methods` before relying on a method or a rule that names a later engine extension version |
 | Later than 1.186.0 (every 7.x is) | Apply them, except a rule that names a version later than your server's: that one is not there yet. Treat each "verified" behaviour as likely, not certain: read back after the first write of each kind, and check whether a newer version of these skills exists |
 | A success answer without `ext_version`, or the error `Invalid or missing method parameter` | Not a Gen7 server: stop and tell the user. Do not write or delete anything with these skills |
@@ -71,16 +71,16 @@ carry no API behaviour that depends on a build.
 
 | Skill | Version | Verified on |
 |---|---|---|
-| jet-start | 2.8.4 | Gen7 (ext 1.186.0) |
+| jet-start | 2.8.5 | Gen7 (ext 1.186.0) |
 | jet-setup | 1.13.3 | Gen7 (ext 1.186.0) |
-| jet-api-v3 | 2.10.0 | Gen7 (ext 1.186.0) |
-| jet-api-v2 | 2.9.0 | Gen7 (ext 1.186.0) |
+| jet-api-v3 | 2.10.1 | Gen7 (ext 1.186.0) |
+| jet-api-v2 | 2.9.1 | Gen7 (ext 1.186.0) |
 | jet-custom-ui | 2.6.4 | Gen7 (ext 1.48.0 or later) |
 | jet-faq | 1.10.2 | Gen7 |
 | jet-ui-quality | 1.10.3 | Gen7 |
 | jet-brand | 1.11.2 | Gen7 |
 | jet-api-v3-admin | 2.8.4 | Gen7 (ext 1.186.0) |
-| jet-automation | 2.6.0 | Gen7 (ext 1.186.0) |
+| jet-automation | 2.6.1 | Gen7 (ext 1.186.0) |
 | jet-new-app | 1.12.3 | Gen7 (ext 1.186.0) |
 
 All eleven skills are installed together, so every link between them resolves.

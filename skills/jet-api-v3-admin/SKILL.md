@@ -4,8 +4,8 @@ description: 'JETData.AI Admin API V3 reference: for setting up forms, fields, a
 metadata:
   version: "2.8.4"
   package: "jetdata"
-  package_version: "3.6.0"
-  released: "2026-12-22"
+  package_version: "3.6.1"
+  released: "2026-12-23"
   jet_api: "v3 admin"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Admin API V3: form and field configuration
 
-> **Skill version 2.8.4** · released 2026-12-22. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Behaviour that arrived in a given engine extension names that version. The extension gains methods from one build to the next: read the server's own method list with `getApiInfo` (`ext_methods`, `ext_version`) before relying on a method this skill names.
+> **Skill version 2.8.4** · released 2026-12-23. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Behaviour that arrived in a given engine extension names that version. The extension gains methods from one build to the next: read the server's own method list with `getApiInfo` (`ext_methods`, `ext_version`) before relying on a method this skill names.
 
 Three things to know before any admin call: `deleteForm` is not final (it moves the form to the Trash, from which it can be restored), user accounts are created by API (`createUser`), and field rules are checked on every save. [gen7-differences.md](references/gen7-differences.md) lists what the server checks on each admin call.
 

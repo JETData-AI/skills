@@ -1,11 +1,11 @@
 ---
 name: jet-automation
-description: 'JETData.AI automations, called triggers in the API and Automations in the JET UI. Covers the configuration language (event types, the condition grammar with ischanged, toTime and {Field} references, the action types and their payloads: setCurrentEventValues, newRecord, updateRecord, deleteRecord, sendEmail, httpRequest, scheduling) and the management API (createTrigger, getTriggers, updateTrigger, deleteTrigger, history, import and export). Also testTrigger (a dry run that writes and sends nothing), automations On a schedule, and steps that wait. Use when authoring, debugging or testing what an automation DOES. NOT for record CRUD (use jet-api-v3 or jet-api-v2) or form and field setup (use jet-api-v3-admin). [v2.6.0 · Gen7]'
+description: 'JETData.AI automations, called triggers in the API and Automations in the JET UI. Covers the configuration language (event types, the condition grammar with ischanged, toTime and {Field} references, the action types and their payloads: setCurrentEventValues, newRecord, updateRecord, deleteRecord, sendEmail, httpRequest, scheduling) and the management API (createTrigger, getTriggers, updateTrigger, deleteTrigger, history, import and export). Also testTrigger (a dry run that writes and sends nothing), automations On a schedule, and steps that wait. Use when authoring, debugging or testing what an automation DOES. NOT for record CRUD (use jet-api-v3 or jet-api-v2) or form and field setup (use jet-api-v3-admin). [v2.6.1 · Gen7]'
 metadata:
-  version: "2.6.0"
+  version: "2.6.1"
   package: "jetdata"
-  package_version: "3.6.0"
-  released: "2026-12-22"
+  package_version: "3.6.1"
+  released: "2026-12-23"
   jet_api: "v3 admin"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Automation (Triggers): configuration language and API
 
-> **Skill version 2.6.0** · released 2026-12-22. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Features that need a given engine extension version name it. On any other version run the version check in `/jet-start` before relying on version-specific behaviour.
+> **Skill version 2.6.1** · released 2026-12-23. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Features that need a given engine extension version name it. On any other version run the version check in `/jet-start` before relying on version-specific behaviour.
 
 A **trigger** (called an **Automation** in the JET UI) runs one or more actions automatically when a record event occurs on a form, or at a set time. This skill is the single home for automations: it documents both the **content** of a trigger (what you write into its fields) and the **API** to create, read, update, delete and test the trigger rows themselves. The configuration language comes first; the API is in [trigger-api.md](references/trigger-api.md) and [trigger-helpers.md](references/trigger-helpers.md).
 

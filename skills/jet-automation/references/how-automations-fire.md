@@ -23,7 +23,7 @@ Things to watch for:
 
 - The steps after it do not run, wait or queue. Each is logged as a `failed =>` row ([trigger-helpers.md](trigger-helpers.md)), and a job an earlier save queued for one of them is cancelled. When waiting steps come due, a failed one cancels the later steps still waiting.
 - A step that already ran is not undone, also when the step that fails is one that waited. A stop step after the failed one still stops the later automations.
-- Two limits: on a static-key API save, the failure of a step that moves the record (`moveRecord`) is written after the other steps and does not stop them; and a due run of waiting steps that ends in an error, not in a failed step, does not cancel the later waiting steps.
+- One limit: a due run of waiting steps that ends in an error, not in a failed step, does not cancel the later waiting steps. A failed step that moves the record (`moveRecord`) stops the later steps on a static-key API save too (seen on engine extension 7.235.0; on an earlier 7.x the later steps may still run: read run history after the first such failure).
 - `testTrigger` does not show the stop: it lists every step as it would run.
 
 **Does a step's write start other automations?** By default, no: on a session-API save, a record that a step creates, changes or deletes on another form does not start that form's automations.
@@ -40,12 +40,12 @@ Things to watch for:
 - When its steps change the main record, that record's `update` automations run after it.
 - A step of it that changes the record's own rows does not start it again. A row changed by another automation's step starts it only when `automation_chain` is on.
 - Its steps run straight away: they cannot wait for a schedule.
-- Rows saved through the static-key API (`addSubRecord`, `addSubRecordsBatch`, `searchUpdateSubRecords`, `searchAndDeleteChildRecords`, `deleteRecord` on a row) start it from engine extension 1.190.0, by the same rules. The runs act for no person, and the call answers after them. Before 1.190.0 those rows do not start it.
+- Rows saved through the static-key API (`addSubRecord`, `addSubRecordsBatch`, `searchUpdateSubRecords`, `searchAndDeleteChildRecords`, `deleteRecord` on a row with the subform's own key) start it from engine extension 1.190.0, by the same rules. The runs act for no person, and the call answers after them. Before 1.190.0 those rows do not start it.
 
 **`{total:<id_subform>:<field>}`** totals one Number, Numeric or Currency field over the record's live rows when the automation runs. An empty value counts as 0, no rows gives `0`, and every row counts, whoever saves. It works in a step and in a condition.
 
 - From engine extension 1.189.0 the total and `{parent_id_record}` are worked out on every save, the static-key API included. Before 1.189.0 a static-key save clears the total, so a step that stores it writes an empty value.
-- From 1.189.0, a step that writes values (`setCurrentEventValues`, `newRecord`, `updateRecord`, `updateRecordAll`, `deleteRecord`) and reads a total that cannot be worked out writes nothing and fails. Run history shows `failed => ... (nothing was written: {total:12:Nope} could not be worked out: subform 12 has no Number, Numeric or Currency field named Nope)`, and `testTrigger` answers `would_run: false` with the same reason.
+- From 1.189.0, a step that writes values (`setCurrentEventValues`, `newRecord`, `updateRecord`, `updateRecordAll`, `deleteRecord`) and reads a total that cannot be worked out writes nothing and fails. Run history shows `failed => ... (nothing was written: {total:12:Nope} could not be worked out: subform 12 has no Number, Numeric or Currency field named Nope)` for `setCurrentEventValues`; for the other steps the first words are `no record was created`, `no record was changed` or `no record was deleted`. `testTrigger` answers `would_run: false` with the same reason, except for an automation on a schedule: there it answers `would_run: true` and the real run fails (seen on engine extension 7.235.0).
 - A total cannot be worked out when the id names no direct subform of the form, when the field is missing, inactive or of another type, when the automation runs for no record (`schedule`), or when the rows could not be read. A total read only in the condition or in `action_schedule` does not stop the step.
 
 **`{parent_id_record}`** is empty for a row with no owning record. In a subform with a field of its own named `parent_id_record`, it reads that field.

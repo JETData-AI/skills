@@ -2,6 +2,46 @@
 
 All notable changes to the JETData.AI skills are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.6.1] - 2026-12-23
+
+Sharpens the automation and static-key delete guidance. Lines marked "seen on engine extension 7.235.0" were checked
+on that version.
+
+### Added
+
+- `jet-api-v2`: a warning that `deleteRecord` with the main form's key deletes the main record whose id is sent,
+  also when `child_form_id` is sent. To delete a subform row, use `searchAndDeleteChildRecords`.
+- `jet-automation`: what run history says for each kind of step when a total cannot be worked out.
+- `jet-automation`: how `testTrigger` answers for an automation on a schedule that reads such a total.
+
+### Changed
+
+- `jet-automation`: `stop_on_failure` takes `0` or `1`; `true` and `false` without quotes are read only inside
+  `import_data`.
+- `jet-automation`: `deleteRecord` on a subform row starts `onSubformRowChange` when it is called with the
+  subform's own key.
+- `jet-automation`: with `stop_on_failure=1`, a failed `moveRecord` step stops the later steps on a static-key
+  save too.
+- `jet-automation`: a condition whose quotes do not pair up counts as not met.
+- `jet-start`: a server on 1.186.0 applies every rule except one that names a later engine extension version.
+- `jet-api-v2`, `jet-api-v3`, `jet-start`: the examples of a server address show one path and the general form.
+
+### Skills
+
+| Skill | Version |
+|---|---|
+| `jet-start` | 2.8.5 |
+| `jet-setup` | 1.13.3 |
+| `jet-faq` | 1.10.2 |
+| `jet-new-app` | 1.12.3 |
+| `jet-api-v3` | 2.10.1 |
+| `jet-api-v2` | 2.9.1 |
+| `jet-api-v3-admin` | 2.8.4 |
+| `jet-automation` | 2.6.1 |
+| `jet-custom-ui` | 2.6.4 |
+| `jet-brand` | 1.11.2 |
+| `jet-ui-quality` | 1.10.3 |
+
 ## [3.6.0] - 2026-12-22
 
 Adds what changed in the Gen7 engine extension from 1.189.0 to 7.211.0. The extension's numbering went from 1.207.0 to 7.208.0,

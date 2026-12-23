@@ -14,8 +14,10 @@ text, leave numbers bare.
 with a space on each side) are logic only outside quotes and outside a `{Field}` name. Inside quotes
 the value is compared as written: `'{Department}'=='Research and Dev'` matches that department and
 `!=` leaves it out. Write a quote that belongs to the value with a backslash: `'Children\'s and Youth'`.
-Before 1.195.0, and in a condition whose quotes do not pair up, every " and " and " or " is logic, also
-inside quotes, so such a value never matches with `==` and always does with `!=`.
+Before 1.195.0 every " and " and " or " is logic, also inside quotes, so such a value never matches
+with `==` and always does with `!=`. A condition whose quotes do not pair up cannot be evaluated and
+counts as not met, with `==` and with `!=` alike (seen on engine extension 7.235.0). On an earlier engine it
+may count as met with `!=`: pair the quotes.
 
 **Arithmetic on field values works inside a condition.** `{Qty}*{Price}>100` is evaluated with the
 stored values. Write a numeric field as `(float)'{Field}'` whenever it can be empty or hold text:

@@ -1,11 +1,11 @@
 ---
 name: jet-api-v2
-description: 'JETData.AI API V2 reference: anonymous public access via static API key (no user login). Use for public forms (contact forms, surveys, embeds). Covers the 13 record methods (CRUD, search, sub-records), static key auth, field prefixes, and curl examples. NOT for user-aware data (use jet-api-v3) or form configuration (use jet-api-v3-admin). A form answers only with its own key, a key can be limited to some rights and an end date, and every write is validated like a V3 write. [v2.9.0 · Gen7]'
+description: 'JETData.AI API V2 reference: anonymous public access via static API key (no user login). Use for public forms (contact forms, surveys, embeds). Covers the 13 record methods (CRUD, search, sub-records), static key auth, field prefixes, and curl examples. NOT for user-aware data (use jet-api-v3) or form configuration (use jet-api-v3-admin). A form answers only with its own key, a key can be limited to some rights and an end date, and every write is validated like a V3 write. [v2.9.1 · Gen7]'
 metadata:
-  version: "2.9.0"
+  version: "2.9.1"
   package: "jetdata"
-  package_version: "3.6.0"
-  released: "2026-12-22"
+  package_version: "3.6.1"
+  released: "2026-12-23"
   jet_api: "v2"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V2: anonymous public access
 
-> **Skill version 2.9.0** · released 2026-12-22. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Without a session, ask the user which JET generation the server runs. Checked against a Gen7 server up to engine extension 1.186.0. Features that need a given engine version name it. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.9.1** · released 2026-12-23. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Without a session, ask the user which JET generation the server runs. Checked against a Gen7 server up to engine extension 1.186.0. Features that need a given engine version name it. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 V2 is for forms that don't require user login. Static API key per form. Most common use: public contact forms, public surveys, embedded forms on marketing sites.
 
@@ -52,7 +52,6 @@ In this skill, `{host}` is **your JET server's base URL: scheme, domain, and the
 
 Examples of `{host}`:
 - `https://jet.your-company.example/JET` (path segment `/JET`)
-- `https://apps.your-company.example/ims` (path segment `/ims`)
 - `https://<any-domain>/<any-path>` (the customer's own domain, any path segment)
 
 There is no API method to discover the host, so your code must take both domain and path segment as configuration. All curl examples below substitute `{host}` directly, so changing deployment is a single config change. Never hardcode `jet.your-company.example/JET` in your code.

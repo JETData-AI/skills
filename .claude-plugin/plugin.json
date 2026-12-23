@@ -1,7 +1,7 @@
 {
   "name": "jetdata",
   "displayName": "JETData.AI",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "description": "Skills that teach AI coding agents to build apps on JETData.AI, the managed data platform that keeps your data secure: records API, admin setup, automations, custom UI and brand.",
   "author": {
     "name": "JETData.AI",

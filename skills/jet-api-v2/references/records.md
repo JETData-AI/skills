@@ -136,7 +136,7 @@ curl -X POST "{host}/jetapi.php?method=updateRecord&project=myproject&id_form=42
 
 Delete record(s) by ID from the form named in `id_form`. Supports single or batch. The record goes to the project's Deleted records together with its child rows, where an admin can restore it; no separate child cleanup is needed.
 
-> **Deleting sub-records?** Use `searchAndDeleteChildRecords` ([sub-records.md](sub-records.md)), not `deleteRecord`: a `child_form_id` argument does not turn `deleteRecord` into a sub-record delete.
+> **Deleting sub-records?** Use `searchAndDeleteChildRecords` ([sub-records.md](sub-records.md)), not `deleteRecord`: a `child_form_id` argument does not turn `deleteRecord` into a sub-record delete. **With the main form's key the call deletes the main record whose id is in `id_record`, together with its rows, and answers success** (seen on engine extension 7.235.0).
 
 ```bash
 # Single

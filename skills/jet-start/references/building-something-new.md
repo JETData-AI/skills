@@ -18,7 +18,7 @@ Tie together the V3 surface in one runnable shell flow. Each step verifies befor
 
 ```bash
 # HOST = base URL including the deployment path segment.
-# Examples: https://jet.your-company.example/JET, https://apps.your-company.example/ims
+# Example: https://jet.your-company.example/JET
 HOST="https://jet.your-company.example/JET"
 API_V3="$HOST/api_v3/api.php"
 PROJECT="myproject"

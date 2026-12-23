@@ -4,8 +4,8 @@ description: 'JET-specific mechanics for HTML/JS apps embedded in JETData.AI cus
 metadata:
   version: "2.6.4"
   package: "jetdata"
-  package_version: "3.6.0"
-  released: "2026-12-22"
+  package_version: "3.6.1"
+  released: "2026-12-23"
   jet_api: "v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Custom UI: how a custom page runs
 
-> **Skill version 2.6.4** · released 2026-12-22. Where a feature needs a given engine extension version, the text says so.
+> **Skill version 2.6.4** · released 2026-12-23. Where a feature needs a given engine extension version, the text says so.
 
 > **Where the page runs.** In the Gen7 screens a custom page runs inside a frame: it must never reload itself, and it gets a session of its own. In the JET mobile app it opens in the app's WebView. Read [gen7-pages.md](references/gen7-pages.md) before shipping.
 
