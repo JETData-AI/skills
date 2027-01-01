@@ -1,0 +1,72 @@
+{
+  "package": "jet-starter-skill",
+  "version": "1.0.2",
+  "released": "2027-01-01",
+  "internal_only": false,
+  "format": "agent-skills",
+  "requires": [],
+  "skills": [
+    {
+      "name": "jet-starter",
+      "version": "1.0.2",
+      "file": "skills/jet-starter/SKILL.md",
+      "body_chars": 13833,
+      "body_tokens_estimate": 3952,
+      "reference_files": 7,
+      "files": [
+        {
+          "path": "skills/jet-starter/references/building.md",
+          "sha256": "477f1d28ed71c71a44a5ae60176de38d9241ecbb551cada1b2068768ed4c7824"
+        },
+        {
+          "path": "skills/jet-starter/references/comparing-jet.md",
+          "sha256": "f747e65de891dcc9ebb651b6fc14ce45e94f9bfe52211b93bd358f17a6eba8fd"
+        },
+        {
+          "path": "skills/jet-starter/references/knowing-jet.md",
+          "sha256": "38ec8f8ba81fd914a2ca4555ca7a72c72a3c09bc6587b3097d483299863b86b1"
+        },
+        {
+          "path": "skills/jet-starter/references/own-page.md",
+          "sha256": "0efcddaa9edf367333a2b5573999681227f448726f210a2cd6809c3e585bfa54"
+        },
+        {
+          "path": "skills/jet-starter/references/presenting.md",
+          "sha256": "70977a7e0a9b8db7be63284610b6588e5c3733250c9cdbf31639a2a415b761dd"
+        },
+        {
+          "path": "skills/jet-starter/references/records.md",
+          "sha256": "a326b4d4447f4eed2d052da1f1ae7edd672c9c7c7dee62ab629ec7880e59c1ae"
+        },
+        {
+          "path": "skills/jet-starter/references/troubleshooting.md",
+          "sha256": "beb5ac9b2e220d62dd159dedbe212c6e71bf8e6e47a3b3bb2ecad664b67f27d4"
+        },
+        {
+          "path": "skills/jet-starter/scripts/install-kit.mjs",
+          "sha256": "11bcd673426a55dd629e7088ae5b69b6e9887eb7262b395a67f201d31a262884"
+        },
+        {
+          "path": "skills/jet-starter/scripts/jet.mjs",
+          "sha256": "1e000836d66671eb1b81812d2eb9610fb731c7b4106e050d4ae32a7d31aec56d"
+        },
+        {
+          "path": "skills/jet-starter/scripts/kit.mjs",
+          "sha256": "4db8154b84353aa32e9299dd5aab6384bb4d64bce93b78397f5f92d1dbee699c"
+        },
+        {
+          "path": "skills/jet-starter/scripts/page.html",
+          "sha256": "708e99aea358da02e76b94471394b45559d79dfc2f3f8431aef486258ddd80aa"
+        },
+        {
+          "path": "skills/jet-starter/scripts/spec-example.mjs",
+          "sha256": "81519f29f342b13bf22c994b5210665086a1ad53fd3aed3f2c4a6c665d57b08f"
+        },
+        {
+          "path": "skills/jet-starter/SKILL.md",
+          "sha256": "7b9e7b588a365c113cc504ddeea94d944853789b342adf2a1ae3d6836dd85935"
+        }
+      ]
+    }
+  ]
+}
