@@ -2,6 +2,38 @@
 
 All notable changes to the JETData.AI skills are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [3.6.2] - 2027-01-01
+
+Imported, copied and duplicated automations keep their on/off state from engine extension 7.274.0.
+
+### Changed
+
+- `jet-automation`: `importTriggers`, `copyTriggers` and `duplicateTrigger` keep a paused automation paused from engine
+  extension 7.274.0. The skill said that every copy is switched on, which holds only before that version.
+
+### Added
+
+- `jet-automation`: the values `importTriggers` takes for `is_active`, and the message for any other value.
+- `jet-automation`: the answers of the three methods, with `inactive_count` and `is_active`, and the answer
+  `2 of 3 imported` when an automation could not be stored.
+- `jet-automation`: how to import into another project or form with the automations paused, and test them first.
+
+### Skills
+
+| Skill | Version |
+|---|---|
+| `jet-start` | 2.8.5 |
+| `jet-setup` | 1.13.3 |
+| `jet-faq` | 1.10.2 |
+| `jet-new-app` | 1.12.3 |
+| `jet-api-v3` | 2.10.1 |
+| `jet-api-v2` | 2.9.1 |
+| `jet-api-v3-admin` | 2.8.4 |
+| `jet-automation` | 2.6.2 |
+| `jet-custom-ui` | 2.6.4 |
+| `jet-brand` | 1.11.2 |
+| `jet-ui-quality` | 1.10.3 |
+
 ## [3.6.1] - 2026-12-23
 
 Sharpens the automation and static-key delete guidance. Lines marked "seen on engine extension 7.235.0" were checked

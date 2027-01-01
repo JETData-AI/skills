@@ -308,9 +308,11 @@ curl -X POST "{host}/api_v3/api.php" \
 
 > The export bundle includes full action expressions and webhook URLs verbatim. This method is part of the read-side boundary noted in [`/jet-api-v3-admin → Conventions → Read-side access boundary`](../../jet-api-v3-admin/SKILL.md#read-side-access-boundary): it needs an admin session. Treat the export contents the same way you'd treat the underlying trigger configurations: keep them among the project's admins.
 
+Each trigger in `triggers` carries its `is_active` (`"1"` running, `"0"` paused). In a project that does not store that setting yet, the triggers are exported without `is_active`, and `importTriggers` reads that as running.
+
 ### `importTriggers`
 
-Import previously-exported triggers into target form. Every imported trigger is switched on, also one that was paused when it was exported.
+Import previously-exported triggers into target form. From engine extension 7.274.0 each one keeps the on/off state it carries in the file. Before 7.274.0 every imported trigger is switched on, also one that was paused when it was exported: pause the ones that must not run with `enableTrigger` `enabled=0` straight after the import.
 
 ```bash
 curl -X POST "{host}/api_v3/api.php" \
@@ -322,3 +324,22 @@ curl -X POST "{host}/api_v3/api.php" \
 ```
 
 **Note:** Param is `import_data` (not `triggers`, which is explicitly rejected). The condition check runs on import too.
+
+**The on/off state (from engine extension 7.274.0).** `is_active` in the file decides it:
+
+| `is_active` | Stored as |
+|---|---|
+| `1`, `"1"`, `true`, `""`, `null`, or not in the file | Running |
+| `0`, `"0"`, `false` | Paused |
+| Anything else (`2`, `1.0`, `"off"`, `"true"`, a list) | The whole import is refused and nothing is stored: `In automation 2 ("Nightly reminder"), is_active must be 0 (off) or 1 (on).` |
+
+**Response:**
+```json
+{ "status": "success", "message": "Automations imported successfully", "imported_count": 3, "inactive_count": 1 }
+```
+
+`inactive_count` (from engine extension 7.274.0) says how many were stored paused. Before 7.274.0 the answer has no `inactive_count`.
+
+**Compare `imported_count` with the number of triggers you sent.** Every trigger is checked before anything is stored, and the first that fails stops the import. A trigger that passed the check but could not be stored is left out of `imported_count`, and the answer still says `"status": "success"`. From 7.274.0 the message says so too: `2 of 3 imported`, or `Nothing was imported`. Before 7.274.0 the message is always `Automations imported successfully`. From 7.274.0 steps (`action`) sent as a list instead of text are refused too (`the steps (action) must be text`).
+
+**Importing into another project or form (from engine extension 7.274.0):** set `"is_active": 0` on each trigger in the file, import, read the new ids with `getTriggers`, try each with `testTrigger` ([test-trigger.md](test-trigger.md)), then switch it on with `enableTrigger` `enabled=1`.

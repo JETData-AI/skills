@@ -4,8 +4,8 @@ description: 'JETData.AI API V3 reference: session-based, user-aware. Use for re
 metadata:
   version: "2.10.1"
   package: "jetdata"
-  package_version: "3.6.1"
-  released: "2026-12-23"
+  package_version: "3.6.2"
+  released: "2027-01-01"
   jet_api: "v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V3: user-aware records
 
-> **Skill version 2.10.1** · released 2026-12-23. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against Gen7 from engine extension **1.51.0** up to **1.186.0**. A behaviour that needs a later extension than 1.51.0 names the version it needs. The method list grows from one extension version to the next: `getApiInfo` tells you what your server has.
+> **Skill version 2.10.1** · released 2027-01-01. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against Gen7 from engine extension **1.51.0** up to **1.186.0**. A behaviour that needs a later extension than 1.51.0 names the version it needs. The method list grows from one extension version to the next: `getApiInfo` tells you what your server has.
 
 V3 is for apps where users authenticate and operations are scoped by permission/owner. Session-based. Every call needs `session_key`.
 

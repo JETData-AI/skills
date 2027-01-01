@@ -125,7 +125,7 @@ curl -X POST "{host}/api_v3/api.php" \
 
 #### `copyTriggers`: clone triggers onto other forms
 
-**A copy is always switched on, also when the original is paused.** Pause the copy straight away (`enableTrigger` with `enabled=0`) if it must not run yet. The same holds for `duplicateTrigger` and `importTriggers`.
+**From engine extension 7.274.0 a copy keeps the on/off state of its original:** the copy of a paused trigger is paused. Before 7.274.0 every copy is switched on: pause it straight away (`enableTrigger` with `enabled=0`) if it must not run yet. The same holds for `duplicateTrigger` and `importTriggers`.
 
 Copies existing triggers to one or more target forms. Useful when several forms share the same automation, or when you build a template form and roll its automations out.
 
@@ -138,10 +138,12 @@ curl -X POST "{host}/api_v3/api.php" \
   -F "target_form_ids=43,44"
 ```
 
-**Response:**
+**Response** (two triggers onto two forms, none of them paused):
 ```json
-{ "status": "success", "message": "Triggers copied successfully", "copied_count": 4 }
+{ "status": "success", "message": "Automations copied successfully", "copied_count": 4, "inactive_count": 0 }
 ```
+
+`inactive_count` (from engine extension 7.274.0) says how many of the copies were stored paused.
 
 | Param | Required | Notes |
 |-------|:--------:|-------|
@@ -253,7 +255,7 @@ trigger to a position no other trigger on that form holds.
 
 #### `duplicateTrigger`
 
-Clone a trigger within same form. The clone is switched on, also when the original is paused.
+Clone a trigger within same form. From engine extension 7.274.0 the clone keeps the on/off state of the original; before, it is always switched on.
 
 ```bash
 curl -X POST "{host}/api_v3/api.php" \
@@ -263,3 +265,10 @@ curl -X POST "{host}/api_v3/api.php" \
   -F "id_trigger=50" \
   -F "new_name=Set status on add v2"
 ```
+
+**Response** (from engine extension 7.274.0; here the original was paused):
+```json
+{ "status": "success", "message": "Automation duplicated successfully", "id_trigger": 61, "is_active": 0 }
+```
+
+`is_active` is the state of the clone: `1` running, `0` paused. Before 7.274.0 the answer has no `is_active`.

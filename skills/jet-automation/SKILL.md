@@ -1,11 +1,11 @@
 ---
 name: jet-automation
-description: 'JETData.AI automations, called triggers in the API and Automations in the JET UI. Covers the configuration language (event types, the condition grammar with ischanged, toTime and {Field} references, the action types and their payloads: setCurrentEventValues, newRecord, updateRecord, deleteRecord, sendEmail, httpRequest, scheduling) and the management API (createTrigger, getTriggers, updateTrigger, deleteTrigger, history, import and export). Also testTrigger (a dry run that writes and sends nothing), automations On a schedule, and steps that wait. Use when authoring, debugging or testing what an automation DOES. NOT for record CRUD (use jet-api-v3 or jet-api-v2) or form and field setup (use jet-api-v3-admin). [v2.6.1 · Gen7]'
+description: 'JETData.AI automations, called triggers in the API and Automations in the JET UI. Covers the configuration language (event types, the condition grammar with ischanged, toTime and {Field} references, the action types and their payloads: setCurrentEventValues, newRecord, updateRecord, deleteRecord, sendEmail, httpRequest, scheduling) and the management API (createTrigger, getTriggers, updateTrigger, deleteTrigger, history, import and export). Also testTrigger (a dry run that writes and sends nothing), automations On a schedule, and steps that wait. Use when authoring, debugging or testing what an automation DOES. NOT for record CRUD (use jet-api-v3 or jet-api-v2) or form and field setup (use jet-api-v3-admin). [v2.6.2 · Gen7]'
 metadata:
-  version: "2.6.1"
+  version: "2.6.2"
   package: "jetdata"
-  package_version: "3.6.1"
-  released: "2026-12-23"
+  package_version: "3.6.2"
+  released: "2027-01-01"
   jet_api: "v3 admin"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Automation (Triggers): configuration language and API
 
-> **Skill version 2.6.1** · released 2026-12-23. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Features that need a given engine extension version name it. On any other version run the version check in `/jet-start` before relying on version-specific behaviour.
+> **Skill version 2.6.2** · released 2027-01-01. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Checked against a Gen7 server up to engine extension **1.186.0**. Features that need a given engine extension version name it. On any other version run the version check in `/jet-start` before relying on version-specific behaviour.
 
 A **trigger** (called an **Automation** in the JET UI) runs one or more actions automatically when a record event occurs on a form, or at a set time. This skill is the single home for automations: it documents both the **content** of a trigger (what you write into its fields) and the **API** to create, read, update, delete and test the trigger rows themselves. The configuration language comes first; the API is in [trigger-api.md](references/trigger-api.md) and [trigger-helpers.md](references/trigger-helpers.md).
 
@@ -81,7 +81,7 @@ The automation methods are engine-extension methods on the usual endpoint. `getA
 | `trigger_order` | Execution order when several triggers match the same form+event. |
 | `history_status` | `1` = every run is logged to run history. Set it to `1`. |
 | `stop_on_failure` | Engine extension 7.211.0 or later: `1` = when a step fails, the steps after it do not run; `0` (the default) = they still run. |
-| `is_active` | `1` = running, `0` = paused (set with `enableTrigger`). |
+| `is_active` | `1` = running, `0` = paused (set with `enableTrigger`). From engine extension 7.274.0 import, copy and duplicate keep it. |
 
 ## Template variables
 
@@ -135,7 +135,7 @@ In the UI you just add actions one by one; the delimiter is internal. When autho
 
 ## Gotchas
 
-- **Pause with `enableTrigger enabled=0`, resume with `enabled=1`.** A paused automation stays paused on every save path. `history_status` only controls whether runs are logged, not whether the trigger runs.
+- **Pause with `enableTrigger enabled=0`, resume with `enabled=1`.** A paused automation stays paused on every save path. Imported, copied or duplicated, it stays paused from engine extension 7.274.0; before, it arrives running. `history_status` only controls whether runs are logged, not whether the trigger runs.
 - **`conditions` is plural.** `createTrigger` rejects a singular `condition` with `Unknown parameter 'condition'. Did you mean 'conditions' (plural)?`.
 - **`action_type` tokens are camelCase** and case-sensitive: use the exact value from `getActionTypes` (e.g. `setCurrentEventValues`, not `SetCurrentEventValues`).
 - **`+` in action expressions** does numeric addition when both operands are numeric and string concatenation otherwise, so `Total={Price}+{Tax}` adds and `Name={First}+{Last}` joins text. Send a literal `+`; no encoding needed.

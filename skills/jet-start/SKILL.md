@@ -4,8 +4,8 @@ description: 'Entry point and decision tree for JETData.AI skills. Use when user
 metadata:
   version: "2.8.5"
   package: "jetdata"
-  package_version: "3.6.1"
-  released: "2026-12-23"
+  package_version: "3.6.2"
+  released: "2027-01-01"
   jet_api: "v2 + v3"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET Start: which API and which skill?
 
-> **Skill version 2.8.5** · released 2026-12-23. Checked against **Gen7** up to engine extension 1.186.0. Read the server's engine extension version before relying on a detail tied to one: see Version check below.
+> **Skill version 2.8.5** · released 2027-01-01. Checked against **Gen7** up to engine extension 1.186.0. Read the server's engine extension version before relying on a detail tied to one: see Version check below.
 
 This skill is the navigation hub. Use it to pick the right API path and the right specialized skill for the task at hand.
 
@@ -80,7 +80,7 @@ carry no API behaviour that depends on a build.
 | jet-ui-quality | 1.10.3 | Gen7 |
 | jet-brand | 1.11.2 | Gen7 |
 | jet-api-v3-admin | 2.8.4 | Gen7 (ext 1.186.0) |
-| jet-automation | 2.6.1 | Gen7 (ext 1.186.0) |
+| jet-automation | 2.6.2 | Gen7 (ext 1.186.0) |
 | jet-new-app | 1.12.3 | Gen7 (ext 1.186.0) |
 
 All eleven skills are installed together, so every link between them resolves.

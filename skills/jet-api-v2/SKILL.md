@@ -4,8 +4,8 @@ description: 'JETData.AI API V2 reference: anonymous public access via static AP
 metadata:
   version: "2.9.1"
   package: "jetdata"
-  package_version: "3.6.1"
-  released: "2026-12-23"
+  package_version: "3.6.2"
+  released: "2027-01-01"
   jet_api: "v2"
   jet_verified: "Gen7"
   version_check: "jet-start"
@@ -13,7 +13,7 @@ metadata:
 
 # JET API V2: anonymous public access
 
-> **Skill version 2.9.1** · released 2026-12-23. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Without a session, ask the user which JET generation the server runs. Checked against a Gen7 server up to engine extension 1.186.0. Features that need a given engine version name it. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
+> **Skill version 2.9.1** · released 2027-01-01. **Gen7 servers only:** if `getApiInfo` with a valid session answers no `ext_version`, stop and change nothing. Without a session, ask the user which JET generation the server runs. Checked against a Gen7 server up to engine extension 1.186.0. Features that need a given engine version name it. On any other version run the version check in `/jet-start` (Version check) before relying on version-specific behaviour.
 
 V2 is for forms that don't require user login. Static API key per form. Most common use: public contact forms, public surveys, embedded forms on marketing sites.
 
